@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from starlette.middleware.sessions import SessionMiddleware
 from app.config import settings
 from app.routers import auth
+from app.routers import requests
 
 app = FastAPI()
 app.add_middleware(
@@ -13,6 +14,7 @@ app.add_middleware(
     https_only=False
 )
 app.include_router(auth.router)
+app.include_router(requests.router)
 
 @app.get("/")
 def home():
