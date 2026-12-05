@@ -1,15 +1,17 @@
 from uuid import uuid4
-from sqlalchemy.orm import Session
-from sqlalchemy.exc import SQLAlchemyError
-from app.models import ServiceRequest, User
-from app.schemas import ServiceRequestCreate
-from app.enums import State
-from sqlalchemy import select
+
 from fastapi import HTTPException
-from app.models import RequestHistory
-from app.schemas import ServiceRequestStateUpdate
+from sqlalchemy import select, or_
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session, joinedload
+
+from app.models import ServiceRequest, User, RequestHistory
+from app.schemas import (
+    ServiceRequestCreate,
+    ServiceRequestStateUpdate
+)
+from app.enums import State, Role, Priority
 from app.services.lifecycle import validate_transition
-from app.enums import Role
 from app.services.permissions import ensure_request_access
 
 def generate_request_number() -> str:
@@ -46,11 +48,17 @@ def create_service_request(
 def list_service_requests(
     db: Session,
     current_user: User,
-    state: State | None = None
+    state: State | None = None,
+    priority: Priority | None = None,
+    search: str | None = None
 ) -> list[ServiceRequest]:
 
-    query = select(ServiceRequest)
+    query = select(ServiceRequest).options(
+    joinedload(ServiceRequest.requester),
+    joinedload(ServiceRequest.assigned_agent)
+)
 
+    # Record-level authorization
     if current_user.role == Role.REQUESTER:
         query = query.where(
             ServiceRequest.requester_id == current_user.id
@@ -74,12 +82,32 @@ def list_service_requests(
             detail="Access denied"
         )
 
+    # Priority filtering
+    if priority is not None:
+        query = query.where(
+            ServiceRequest.priority == priority
+        )
+
+    # Search by title or request number
+    if search and search.strip():
+        search_term = search.strip()
+
+        query = query.where(
+            or_(
+                ServiceRequest.title.icontains(
+                    search_term, autoescape=True
+                ),
+                ServiceRequest.request_number.icontains(
+                    search_term, autoescape=True
+                )
+            )
+        )
+
     query = query.order_by(
         ServiceRequest.created_at.desc()
     )
 
     return list(db.scalars(query).all())
-
 
 def get_service_request(
     db: Session,
@@ -88,8 +116,13 @@ def get_service_request(
 ) -> ServiceRequest:
 
     service_request = db.get(
-        ServiceRequest, request_id
-    )
+    ServiceRequest,
+    request_id,
+    options=[
+        joinedload(ServiceRequest.requester),
+        joinedload(ServiceRequest.assigned_agent)
+    ]
+)
 
     if not service_request:
         raise HTTPException(
@@ -168,6 +201,7 @@ def get_request_history(
 
     query = (
         select(RequestHistory)
+        .options(joinedload(RequestHistory.changed_by))
         .where(RequestHistory.request_id == request_id)
         .order_by(
             RequestHistory.created_at.asc(),

@@ -1,24 +1,29 @@
-from fastapi import APIRouter, Depends, Request, Header
+from fastapi import APIRouter, Depends, Request, Header, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import require_requester
-from app.models import User
-from app.schemas import ServiceRequestCreate, ServiceRequestResponse
-from app.services.requests import create_service_request
-from app.security import validate_csrf_token
-from app.dependencies import get_current_user
-from app.enums import State
-from app.services.requests import (
-    list_service_requests,
-    get_service_request
+from app.dependencies import (
+    get_current_user,
+    require_requester,
+    require_agent
 )
-from app.schemas import ServiceRequestStateUpdate
-from app.services.requests import update_request_state
-from app.schemas import RequestHistoryResponse
-from app.services.requests import get_request_history
-from app.dependencies import require_agent
-from app.services.requests import assign_request_to_self
+from app.models import User
+from app.enums import State, Priority
+from app.schemas import (
+    ServiceRequestCreate,
+    ServiceRequestResponse,
+    ServiceRequestStateUpdate,
+    RequestHistoryResponse
+)
+from app.services.requests import (
+    create_service_request,
+    list_service_requests,
+    get_service_request,
+    update_request_state,
+    get_request_history,
+    assign_request_to_self
+)
+from app.security import validate_csrf_token
 
 router = APIRouter(
     prefix="/api/requests",
@@ -48,19 +53,21 @@ def create_request(
         current_user
     )
 
-@router.get(
-    "",
-    response_model=list[ServiceRequestResponse]
-)
+@router.get("", response_model=list[ServiceRequestResponse])
 def list_requests(
     state: State | None = None,
+    priority: Priority | None = None,
+    search: str | None = Query(default=None, max_length=200),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     return list_service_requests(
-        db, current_user, state
+        db=db,
+        current_user=current_user,
+        state=state,
+        priority=priority,
+        search=search
     )
-
 
 @router.get(
     "/{request_id}",

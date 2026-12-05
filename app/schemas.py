@@ -60,3 +60,4 @@ class RequestHistoryResponse(BaseModel):
     new_state: State
     note: str | None
     created_at: datetime
+    changed_by: UserSummary
