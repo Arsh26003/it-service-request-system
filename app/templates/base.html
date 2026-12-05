@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Campus IT Service Desk{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  {% if active_page != "login" %}
+  <nav class="navbar navbar-expand-lg navbar-dark app-navbar" aria-label="Primary navigation">
+    <div class="container-fluid px-3 px-lg-4">
+      <a class="navbar-brand fw-bold" href="/dashboard">Campus IT Service Desk</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#primaryNav" aria-controls="primaryNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="primaryNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="/dashboard">Dashboard</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-3">
+          <div class="text-white-75 small text-end d-none d-md-block">
+            <div id="nav-user-name" class="fw-semibold"></div>
+            <div id="nav-user-role"></div>
+          </div>
+          <button id="logout-button" class="btn btn-outline-light btn-sm" type="button">Log out</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+  {% endif %}
+  <main id="main-content" class="{% block main_class %}container py-4{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+  <script src="/static/js/bootstrap.bundle.min.js"></script>
+  <script src="/static/js/api.js"></script>
+  {% if active_page != "login" %}
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      await CampusAPI.requireAuth();
+      const user = await CampusAPI.currentUser();
+      if (user) {
+        document.querySelector("#nav-user-name").textContent = user.name;
+        document.querySelector("#nav-user-role").textContent = user.role;
+      }
+      document.querySelector("#logout-button").addEventListener("click", async () => {
+        await CampusAPI.logout();
+        window.location.assign("/login");
+      });
+    });
+  </script>
+  {% endif %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

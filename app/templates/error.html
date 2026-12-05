@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Error | Campus IT Service Desk{% endblock %}
+{% block content %}
+<div class="empty-state">
+  <h1 class="h4">The page could not be loaded</h1>
+  <p class="text-secondary">{{ message or "An unexpected error occurred." }}</p>
+  <a href="/dashboard" class="btn btn-primary">Return to dashboard</a>
+</div>
+{% endblock %}

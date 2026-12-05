@@ -1,8 +1,10 @@
 from fastapi import FastAPI
 from starlette.middleware.sessions import SessionMiddleware
+from fastapi.staticfiles import StaticFiles
 from app.config import settings
 from app.routers import auth
 from app.routers import requests
+from app.routers import pages
 import logging
 
 from fastapi import Request
@@ -40,10 +42,8 @@ app.add_middleware(
 )
 app.include_router(auth.router)
 app.include_router(requests.router)
-
-@app.get("/")
-def home():
-    return {"message": "IT Service Request System is running"}
+app.include_router(pages.router)
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 @app.get("/health")
 def health_check():

@@ -1,0 +1,244 @@
+:root {
+  --navy-900: #102a43;
+  --navy-800: #183b56;
+  --navy-700: #243b53;
+  --blue-600: #276faf;
+  --grey-100: #f4f6f8;
+  --grey-500: #627d98;
+  --border: #d9e2ec;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--grey-100);
+  color: #1f2933;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  z-index: 1000;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  background: #fff;
+  padding: .5rem .75rem;
+}
+
+.app-navbar {
+  background: var(--navy-900);
+  min-height: 64px;
+}
+
+.app-navbar .navbar-brand {
+  color: #fff;
+}
+
+.app-navbar .nav-link {
+  color: rgba(255, 255, 255, .82);
+}
+
+.app-navbar .nav-link:hover,
+.app-navbar .nav-link:focus {
+  color: #fff;
+}
+
+.text-white-75 {
+  color: rgba(255, 255, 255, .78);
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--blue-600);
+  --bs-btn-border-color: var(--blue-600);
+  --bs-btn-hover-bg: var(--navy-800);
+  --bs-btn-hover-border-color: var(--navy-800);
+  --bs-btn-active-bg: var(--navy-800);
+  --bs-btn-active-border-color: var(--navy-800);
+}
+
+.card {
+  border-color: var(--border);
+  border-radius: .5rem;
+}
+
+.card-header {
+  background: #fff;
+  border-bottom-color: var(--border);
+}
+
+.form-control,
+.form-select {
+  border-color: #bcccdc;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--blue-600);
+  box-shadow: 0 0 0 .2rem rgba(39, 111, 175, .18);
+}
+
+.form-control.is-invalid,
+.form-select.is-invalid {
+  border-color: #dc3545;
+  background-image: none;
+  padding-right: .75rem;
+}
+
+.form-check-input.is-invalid {
+  border-color: #dc3545;
+}
+
+:focus-visible {
+  outline: 3px solid #63b3ed;
+  outline-offset: 2px;
+}
+
+.login-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #eef3f8;
+}
+
+.login-card {
+  width: min(440px, calc(100% - 2rem));
+}
+
+.app-title {
+  color: var(--navy-900);
+  font-weight: 700;
+}
+
+.summary-card {
+  height: 100%;
+  text-align: center;
+}
+
+.summary-value {
+  color: var(--navy-900);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.summary-label {
+  color: var(--grey-500);
+  font-size: .8rem;
+  margin-top: .35rem;
+}
+
+.table {
+  background: #fff;
+  border: 1px solid var(--border);
+}
+
+.table thead th {
+  background: #eef3f8;
+  color: var(--navy-700);
+  border-bottom-width: 1px;
+  white-space: nowrap;
+}
+
+.table td,
+.table th {
+  border-color: var(--border);
+  padding: .85rem;
+}
+
+.empty-state {
+  border: 1px dashed #bcccdc;
+  background: #fff;
+  border-radius: .5rem;
+  padding: 3rem 1rem;
+  text-align: center;
+}
+
+.badge {
+  border: 1px solid transparent;
+  font-weight: 600;
+}
+
+.state-badge-new { background: #e6f0fa; color: #174a7a; border-color: #b8d4ec; }
+.state-badge-in-progress { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+.state-badge-on-hold { background: #fff3cd; color: #664d03; border-color: #d8b84a; }
+.state-badge-resolved { background: #d1e7dd; color: #146c43; border-color: #a3cfbb; }
+.state-badge-closed { background: #e2e3e5; color: #41464b; border-color: #b7bac0; }
+.priority-badge-low { background: #edf2f7; color: #486581; border-color: #bcccdc; }
+.priority-badge-medium { background: #fff3cd; color: #664d03; border-color: #d8b84a; }
+.priority-badge-high { background: #f8d7da; color: #842029; border-color: #e6a4aa; }
+
+.form-card {
+  max-width: 760px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.detail-grid div {
+  border-top: 1px solid var(--border);
+  padding-top: .75rem;
+}
+
+.detail-grid dt {
+  color: var(--grey-500);
+  font-size: .82rem;
+  font-weight: 600;
+}
+
+.detail-grid dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.timeline {
+  border-left: 2px solid var(--border);
+  margin-left: .35rem;
+}
+
+.timeline-item {
+  position: relative;
+  border-bottom: 1px solid var(--border);
+  margin-left: 1.25rem;
+  padding: .75rem 0;
+}
+
+.timeline-item:last-child {
+  border-bottom: 0;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -1.55rem;
+  top: 1.15rem;
+  width: .6rem;
+  height: .6rem;
+  border-radius: 50%;
+  background: var(--blue-600);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px var(--blue-600);
+}
+
+@media (max-width: 767.98px) {
+  .detail-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .table td,
+  .table th {
+    min-width: 120px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+}

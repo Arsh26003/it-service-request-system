@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Sign in | Campus IT Service Desk{% endblock %}
+{% block main_class %}login-shell{% endblock %}
+{% block content %}
+<div class="login-card card shadow-sm">
+  <div class="card-body p-4 p-md-5">
+    <div class="text-center mb-4">
+      <h1 class="h3 app-title">Campus IT Service Desk</h1>
+      <p class="text-secondary mb-0">Sign in to submit or manage IT service requests.</p>
+    </div>
+    <div id="login-feedback" class="alert alert-danger d-none" role="alert" aria-live="polite"></div>
+    <form id="login-form" novalidate>
+      <div class="mb-3">
+        <label for="email" class="form-label">Email address</label>
+        <input type="email" class="form-control" id="email" name="email" autocomplete="username" required>
+      </div>
+      <div class="mb-4">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required>
+      </div>
+      <button id="login-submit" type="submit" class="btn btn-primary w-100">
+        <span class="button-label">Sign in</span>
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/login.js"></script>
+{% endblock %}
