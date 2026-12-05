@@ -6,7 +6,9 @@ from app.schemas import ServiceRequestCreate
 from app.enums import State
 from sqlalchemy import select
 from fastapi import HTTPException
-
+from app.models import RequestHistory
+from app.schemas import ServiceRequestStateUpdate
+from app.services.lifecycle import validate_transition
 from app.enums import Role
 from app.services.permissions import ensure_request_access
 
@@ -100,3 +102,77 @@ def get_service_request(
     )
 
     return service_request
+
+def update_request_state(
+    db: Session,
+    request_id: int,
+    data: ServiceRequestStateUpdate,
+    current_user: User
+) -> ServiceRequest:
+
+    service_request = get_service_request(
+        db, request_id, current_user
+    )
+
+    previous_state = service_request.state
+
+    validate_transition(
+        service_request,
+        data.state,
+        current_user,
+        data.note
+    )
+
+    # Automatically assign the agent when work begins
+    if (
+        previous_state == State.NEW
+        and data.state == State.IN_PROGRESS
+        and service_request.assigned_agent_id is None
+    ):
+        service_request.assigned_agent_id = current_user.id
+
+    # Update the request state
+    service_request.state = data.state
+
+    # Record the state change
+    history = RequestHistory(
+        request_id=service_request.id,
+        changed_by_id=current_user.id,
+        previous_state=previous_state,
+        new_state=data.state,
+        note=data.note
+    )
+
+    try:
+        db.add(history)
+        db.commit()
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+
+    db.refresh(service_request)
+
+    return service_request
+
+def get_request_history(
+    db: Session,
+    request_id: int,
+    current_user: User
+) -> list[RequestHistory]:
+
+    # Verify that the user can access this request
+    get_service_request(
+        db, request_id, current_user
+    )
+
+    query = (
+        select(RequestHistory)
+        .where(RequestHistory.request_id == request_id)
+        .order_by(
+            RequestHistory.created_at.asc(),
+            RequestHistory.id.asc()
+        )
+    )
+
+    return list(db.scalars(query).all())

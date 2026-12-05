@@ -13,6 +13,10 @@ from app.services.requests import (
     list_service_requests,
     get_service_request
 )
+from app.schemas import ServiceRequestStateUpdate
+from app.services.requests import update_request_state
+from app.schemas import RequestHistoryResponse
+from app.services.requests import get_request_history
 
 router = APIRouter(
     prefix="/api/requests",
@@ -67,4 +71,43 @@ def view_request(
 ):
     return get_service_request(
         db, request_id, current_user
+    )
+
+@router.patch(
+    "/{request_id}/state",
+    response_model=ServiceRequestResponse
+)
+def change_request_state(
+    request_id: int,
+    request: Request,
+    data: ServiceRequestStateUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    csrf_token: str | None = Header(
+        None,
+        alias="X-CSRF-Token"
+    )
+):
+    validate_csrf_token(request, csrf_token)
+
+    return update_request_state(
+        db,
+        request_id,
+        data,
+        current_user
+    )
+
+@router.get(
+    "/{request_id}/history",
+    response_model=list[RequestHistoryResponse]
+)
+def view_request_history(
+    request_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    return get_request_history(
+        db,
+        request_id,
+        current_user
     )

@@ -28,3 +28,27 @@ class ServiceRequestResponse(BaseModel):
     assigned_agent_id: int | None
     created_at: datetime
     updated_at: datetime
+
+class ServiceRequestStateUpdate(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        str_strip_whitespace=True
+    )
+
+    state: State
+
+    note: str | None = Field(
+        default=None,
+        max_length=2000
+    )
+
+class RequestHistoryResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    request_id: int
+    changed_by_id: int
+    previous_state: State
+    new_state: State
+    note: str | None
+    created_at: datetime
