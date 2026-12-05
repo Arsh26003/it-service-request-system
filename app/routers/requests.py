@@ -17,6 +17,8 @@ from app.schemas import ServiceRequestStateUpdate
 from app.services.requests import update_request_state
 from app.schemas import RequestHistoryResponse
 from app.services.requests import get_request_history
+from app.dependencies import require_agent
+from app.services.requests import assign_request_to_self
 
 router = APIRouter(
     prefix="/api/requests",
@@ -107,6 +109,28 @@ def view_request_history(
     db: Session = Depends(get_db)
 ):
     return get_request_history(
+        db,
+        request_id,
+        current_user
+    )
+
+@router.patch(
+    "/{request_id}/assign",
+    response_model=ServiceRequestResponse
+)
+def assign_request(
+    request_id: int,
+    request: Request,
+    current_user: User = Depends(require_agent),
+    db: Session = Depends(get_db),
+    csrf_token: str | None = Header(
+        None,
+        alias="X-CSRF-Token"
+    )
+):
+    validate_csrf_token(request, csrf_token)
+
+    return assign_request_to_self(
         db,
         request_id,
         current_user

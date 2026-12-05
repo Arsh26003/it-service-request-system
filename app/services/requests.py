@@ -176,3 +176,47 @@ def get_request_history(
     )
 
     return list(db.scalars(query).all())
+
+def assign_request_to_self(
+    db: Session,
+    request_id: int,
+    current_user: User
+) -> ServiceRequest:
+
+    if current_user.role != Role.AGENT:
+        raise HTTPException(
+            status_code=403,
+            detail="Agent access required"
+        )
+
+    service_request = get_service_request(
+        db, request_id, current_user
+    )
+
+    if service_request.state == State.CLOSED:
+        raise HTTPException(
+            status_code=400,
+            detail="Closed requests cannot be modified"
+        )
+
+    if service_request.assigned_agent_id == current_user.id:
+        return service_request
+
+    if service_request.assigned_agent_id is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="Request is already assigned to another agent"
+        )
+
+    service_request.assigned_agent_id = current_user.id
+
+    try:
+        db.commit()
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+
+    db.refresh(service_request)
+
+    return service_request

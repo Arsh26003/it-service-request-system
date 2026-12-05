@@ -14,6 +14,12 @@ class ServiceRequestCreate(BaseModel):
     category: Category
     priority: Priority
 
+class UserSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+
 class ServiceRequestResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -28,6 +34,8 @@ class ServiceRequestResponse(BaseModel):
     assigned_agent_id: int | None
     created_at: datetime
     updated_at: datetime
+    requester: UserSummary
+    assigned_agent: UserSummary | None
 
 class ServiceRequestStateUpdate(BaseModel):
     model_config = ConfigDict(

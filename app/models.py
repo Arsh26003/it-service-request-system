@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 from sqlalchemy import String, Text, ForeignKey, DateTime, Enum as SAEnum
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 from app.enums import Role, Category, Priority, State
@@ -94,6 +94,16 @@ class ServiceRequest(Base):
         onupdate=lambda: datetime.now(timezone.utc),
         nullable=False
     )
+    requester: Mapped[User] = relationship(
+    foreign_keys=[requester_id]
+   )
+    assigned_agent: Mapped[User | None] = relationship(
+    foreign_keys=[assigned_agent_id]
+)
+
+
+
+
 
 class RequestHistory(Base):
     __tablename__ = "request_history"
@@ -141,4 +151,7 @@ class RequestHistory(Base):
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
         nullable=False
+    )
+    changed_by: Mapped[User] = relationship(
+    foreign_keys=[changed_by_id]
     )
