@@ -14,6 +14,25 @@ class ServiceRequestCreate(BaseModel):
     category: Category
     priority: Priority
 
+
+class RequestSuggestionInput(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        str_strip_whitespace=True
+    )
+
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(min_length=1, max_length=5000)
+
+
+class RequestSuggestionResponse(BaseModel):
+    suggested_category: Category | None
+    category_similarity: float | None = Field(default=None, ge=0, le=1)
+    category_explanation: str
+    suggested_priority: Priority | None
+    priority_explanation: str
+
+
 class UserSummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

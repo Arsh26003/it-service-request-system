@@ -1,0 +1,302 @@
+[
+  {
+    "category": "Hardware",
+    "title": "Laptop will not power on",
+    "description": "The power light stays off even when the charger is connected."
+  },
+  {
+    "category": "Hardware",
+    "title": "Keyboard keys are not responding",
+    "description": "Several keys on the external keyboard stop working while I type."
+  },
+  {
+    "category": "Hardware",
+    "title": "Monitor flickers",
+    "description": "The external display flashes on and off when connected to my desktop."
+  },
+  {
+    "category": "Hardware",
+    "title": "Printer keeps jamming",
+    "description": "Paper gets stuck inside the shared printer on every print attempt."
+  },
+  {
+    "category": "Hardware",
+    "title": "Webcam is not detected",
+    "description": "My computer does not recognize its built-in camera during meetings."
+  },
+  {
+    "category": "Hardware",
+    "title": "Docking station has no display output",
+    "description": "The laptop charges in the dock but neither attached monitor receives a signal."
+  },
+  {
+    "category": "Hardware",
+    "title": "Laptop charger is damaged",
+    "description": "The charging cable is frayed and the device only charges when held at an angle."
+  },
+  {
+    "category": "Hardware",
+    "title": "Mouse buttons stopped working",
+    "description": "The connected mouse moves but clicking does not register."
+  },
+  {
+    "category": "Hardware",
+    "title": "Classroom projector has no image",
+    "description": "The projector turns on but displays a blank screen from the lectern computer."
+  },
+  {
+    "category": "Hardware",
+    "title": "Headset audio crackles",
+    "description": "Sound in my wired headset cuts in and out when the cable is moved."
+  },
+  {
+    "category": "Hardware",
+    "title": "USB port is loose",
+    "description": "A flash drive disconnects whenever the computer is moved slightly."
+  },
+  {
+    "category": "Hardware",
+    "title": "Desktop computer is unusually loud",
+    "description": "The computer fan makes a grinding noise shortly after startup."
+  },
+  {
+    "category": "Software",
+    "title": "Spreadsheet application crashes",
+    "description": "The program closes whenever I open a large workbook."
+  },
+  {
+    "category": "Software",
+    "title": "Document editor changes my formatting",
+    "description": "The word processing application changes fonts and spacing after I save a file."
+  },
+  {
+    "category": "Software",
+    "title": "PDF reader will not open files",
+    "description": "The installed reader displays an error instead of opening downloaded documents."
+  },
+  {
+    "category": "Software",
+    "title": "Browser extension stopped working",
+    "description": "A supported browser add-on disappeared after the latest application update."
+  },
+  {
+    "category": "Software",
+    "title": "Video meeting application has no sound",
+    "description": "The meeting program opens but its audio controls do not respond."
+  },
+  {
+    "category": "Software",
+    "title": "Need help installing approved software",
+    "description": "The software centre reports an error when I try to install a listed application."
+  },
+  {
+    "category": "Software",
+    "title": "Course application shows a blank page",
+    "description": "The learning application loads its menu but not the course content."
+  },
+  {
+    "category": "Software",
+    "title": "File compression tool gives an error",
+    "description": "The archive utility cannot extract a file that worked previously."
+  },
+  {
+    "category": "Software",
+    "title": "Presentation program freezes",
+    "description": "Slides stop responding when I switch between presentation and editing mode."
+  },
+  {
+    "category": "Software",
+    "title": "Calendar application does not sync",
+    "description": "Changes made in the desktop calendar do not appear in the application."
+  },
+  {
+    "category": "Software",
+    "title": "Screen reader application update failed",
+    "description": "The assistive software updater stops before completing the installation."
+  },
+  {
+    "category": "Software",
+    "title": "Campus printing software will not launch",
+    "description": "The print utility closes immediately after I start it."
+  },
+  {
+    "category": "Account & Access",
+    "title": "Cannot sign in to university email",
+    "description": "My password is rejected when I try to access the email account."
+  },
+  {
+    "category": "Account & Access",
+    "title": "Password reset link does not work",
+    "description": "The reset page says the link has expired even though I just received it."
+  },
+  {
+    "category": "Account & Access",
+    "title": "Account is locked",
+    "description": "Too many sign-in attempts have locked my campus account."
+  },
+  {
+    "category": "Account & Access",
+    "title": "Multi-factor prompt is going to an old device",
+    "description": "I cannot approve the sign-in because the verification request reaches a phone I no longer use."
+  },
+  {
+    "category": "Account & Access",
+    "title": "Request access to a shared folder",
+    "description": "I can see the shared drive but do not have permission to open my team's folder."
+  },
+  {
+    "category": "Account & Access",
+    "title": "New account has not been activated",
+    "description": "The sign-in page says my campus account is not active."
+  },
+  {
+    "category": "Account & Access",
+    "title": "Password expires before I can update it",
+    "description": "The account page will not accept my new password and now blocks access."
+  },
+  {
+    "category": "Account & Access",
+    "title": "Cannot access the course portal account",
+    "description": "The portal reports that my username or password is incorrect."
+  },
+  {
+    "category": "Account & Access",
+    "title": "Email account is missing a mailbox permission",
+    "description": "I need access to a shared mailbox for my assigned duties."
+  },
+  {
+    "category": "Account & Access",
+    "title": "Verification code is not accepted",
+    "description": "The security code for signing in is rejected each time."
+  },
+  {
+    "category": "Account & Access",
+    "title": "Account access ended unexpectedly",
+    "description": "I was signed out and can no longer authenticate to campus services."
+  },
+  {
+    "category": "Account & Access",
+    "title": "Need help changing account recovery details",
+    "description": "The profile page will not save my updated recovery email address."
+  },
+  {
+    "category": "Network",
+    "title": "Laptop cannot connect to campus Wi-Fi",
+    "description": "The wireless network appears in the list but connection attempts fail."
+  },
+  {
+    "category": "Network",
+    "title": "Connection drops in the library",
+    "description": "Campus wireless disconnects every few minutes while I am studying."
+  },
+  {
+    "category": "Network",
+    "title": "Ethernet port has no connection",
+    "description": "My computer reports that the wired network cable is unplugged."
+  },
+  {
+    "category": "Network",
+    "title": "VPN will not connect from home",
+    "description": "The remote access client times out before reaching the campus network."
+  },
+  {
+    "category": "Network",
+    "title": "Internet is unavailable in the office",
+    "description": "Several websites stop loading when I use the campus wired connection."
+  },
+  {
+    "category": "Network",
+    "title": "Wireless signal is very weak",
+    "description": "The campus network signal disappears in one area of the study space."
+  },
+  {
+    "category": "Network",
+    "title": "Cannot reach a campus server",
+    "description": "The network connection works elsewhere but the department server cannot be reached."
+  },
+  {
+    "category": "Network",
+    "title": "Wi-Fi asks me to reconnect repeatedly",
+    "description": "My tablet disconnects and requests network authentication throughout the day."
+  },
+  {
+    "category": "Network",
+    "title": "Remote desktop connection is slow",
+    "description": "The campus network session lags and then disconnects while I work remotely."
+  },
+  {
+    "category": "Network",
+    "title": "Cannot join the guest wireless network",
+    "description": "The visitor network accepts the terms but never provides internet access."
+  },
+  {
+    "category": "Network",
+    "title": "Network connection is intermittent",
+    "description": "The wired connection drops briefly several times during the day."
+  },
+  {
+    "category": "Network",
+    "title": "Campus websites do not load on the network",
+    "description": "Internal service pages time out when I am connected to campus Wi-Fi."
+  },
+  {
+    "category": "Other",
+    "title": "Question about IT support hours",
+    "description": "Where can I find the current hours and contact options for the service desk?"
+  },
+  {
+    "category": "Other",
+    "title": "Request technology consultation",
+    "description": "I would like general advice about planning technology for a small campus event."
+  },
+  {
+    "category": "Other",
+    "title": "How do I request classroom technology support",
+    "description": "Please explain the process for arranging IT assistance for a future presentation."
+  },
+  {
+    "category": "Other",
+    "title": "Question about supported technology",
+    "description": "How can I check whether a digital tool is approved for campus use?"
+  },
+  {
+    "category": "Other",
+    "title": "Need information about technology services",
+    "description": "I am looking for an overview of the IT services available to campus groups."
+  },
+  {
+    "category": "Other",
+    "title": "Ask about the IT equipment loan process",
+    "description": "Where can I read the instructions for borrowing temporary equipment?"
+  },
+  {
+    "category": "Other",
+    "title": "Guidance for an upcoming campus event",
+    "description": "Could the service desk advise what technology support should be requested for an event?"
+  },
+  {
+    "category": "Other",
+    "title": "Question about the technology use guidelines",
+    "description": "I need help locating the campus policy for acceptable technology use."
+  },
+  {
+    "category": "Other",
+    "title": "Request a general IT orientation",
+    "description": "Could someone point me to introductory information about campus technology services?"
+  },
+  {
+    "category": "Other",
+    "title": "Ask how to contact a support team",
+    "description": "I am unsure which IT team handles a general service question."
+  },
+  {
+    "category": "Other",
+    "title": "Request advice about a technology setup",
+    "description": "I would like to discuss options for a small group presentation space."
+  },
+  {
+    "category": "Other",
+    "title": "Question about service request procedures",
+    "description": "Please explain what information to include when contacting campus IT."
+  }
+]

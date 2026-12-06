@@ -728,6 +728,11 @@ main.container {
   color: #65778a;
 }
 
+.form-control.assistant-suggested,
+.form-select.assistant-suggested {
+  border: 2px solid var(--blue-600);
+}
+
 .form-control:focus,
 .form-select:focus {
   border-color: #5b8db9;
@@ -1131,6 +1136,120 @@ main.container {
 .priority-guidance {
   flex-direction: column;
   gap: .2rem;
+}
+
+.assistant-options {
+  margin: .35rem 0 1.15rem;
+  padding: .85rem 1rem;
+  border: 1px solid #5b86a8;
+  border-radius: .4rem;
+  background: #edf5fb;
+}
+
+.assistant-heading {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin-bottom: .35rem;
+  color: var(--navy-900);
+}
+
+.assistant-heading svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  color: var(--blue-700);
+}
+
+.assistant-heading h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.assistant-options > p:not(.assistant-status):not(.assistant-no-suggestions) {
+  margin: 0 0 .45rem;
+  color: var(--ink-700);
+  font-size: .9rem;
+}
+
+.assistant-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  flex-wrap: wrap;
+}
+
+.assistant-toggle {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  margin: 0;
+  padding: 0;
+}
+
+.assistant-toggle .form-check-input {
+  float: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: 0 0 auto;
+  margin: 0;
+  border-color: #536b82;
+}
+
+.assistant-toggle .form-check-label {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.assistant-status {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  margin: 0;
+  color: var(--ink-700);
+  font-size: .875rem;
+}
+
+.assistant-no-suggestions,
+.assistant-no-field-suggestion {
+  margin: .5rem 0 0;
+  padding: .45rem .65rem;
+  border-left: 3px solid #627f99;
+  border-radius: .2rem;
+  background: #f7f9fb;
+  color: var(--ink-700);
+  font-size: .875rem;
+}
+
+.assistant-field-note {
+  margin-top: .45rem;
+  padding: .5rem .65rem;
+  border: 1px solid #5b86a8;
+  border-radius: .3rem;
+  background: #edf5fb;
+  color: var(--ink-700);
+  font-size: .875rem;
+  line-height: 1.45;
+}
+
+.assistant-field-note > p {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  margin-bottom: .25rem;
+  color: var(--ink-700);
+  font-weight: 700;
+}
+
+.assistant-field-note svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  color: var(--blue-700);
 }
 
 .form-actions {

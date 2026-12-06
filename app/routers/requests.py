@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Request, Header, Query
+from fastapi import APIRouter, Depends, Request, Header, Query, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -13,7 +13,9 @@ from app.schemas import (
     ServiceRequestCreate,
     ServiceRequestResponse,
     ServiceRequestStateUpdate,
-    RequestHistoryResponse
+    RequestHistoryResponse,
+    RequestSuggestionInput,
+    RequestSuggestionResponse,
 )
 from app.services.requests import (
     create_service_request,
@@ -24,11 +26,35 @@ from app.services.requests import (
     assign_request_to_self
 )
 from app.security import validate_csrf_token
+from app.services.request_assistant import (
+    RequestAssistantUnavailable,
+    make_suggestions,
+)
 
 router = APIRouter(
     prefix="/api/requests",
     tags=["Service Requests"]
 )
+
+
+@router.post(
+    "/suggest",
+    response_model=RequestSuggestionResponse
+)
+def suggest_request(
+    request: Request,
+    data: RequestSuggestionInput,
+    _current_user: User = Depends(require_requester),
+    csrf_token: str | None = Header(None, alias="X-CSRF-Token")
+):
+    validate_csrf_token(request, csrf_token)
+    try:
+        return make_suggestions(data.title, data.description)
+    except RequestAssistantUnavailable as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Smart suggestions are temporarily unavailable. You can still create your request manually.",
+        ) from exc
 
 
 @router.post(
