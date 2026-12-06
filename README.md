@@ -41,6 +41,27 @@ The implementation emphasizes security, maintainability, data integrity, separat
 - Interactive REST API documentation.
 - Automated API integration tests.
 
+### Frontend and Accessibility-Oriented Design
+
+- Shared two-tier application header, headset service-desk branding and role-appropriate navigation.
+- Requester dashboards focus on personal requests; agent dashboards also show the authorized request distribution by status.
+- Consistent typography, visual hierarchy, responsive layouts, visible focus indicators, semantic labels and inline validation feedback.
+- Manual visual checks and user-acceptance feedback informed frontend refinements. Accessibility-related checks were limited to visual inspection and interaction feedback; a systematic keyboard, screen-reader, zoom/reflow or formal accessibility audit has not been completed. The design is accessibility-oriented; no WCAG or AODA compliance claim is made.
+
+### Optional Smart Request Assistant
+
+The Create Request page can automatically suggest a category and offer impact-based priority guidance after the requester pauses while entering a title and description. Suggestions may prefill untouched form fields, but remain editable and can be disabled; no request is saved until the requester explicitly submits it.
+
+- Category guidance uses a locally fitted TF-IDF vectorizer and cosine similarity against 60 fictional examples (12 per category).
+- Scores are aggregated as the mean of the three highest example similarities per category. The top category is suggested only at a score of at least `0.15` and a lead of at least `0.03`; otherwise the assistant abstains.
+- Priority guidance uses transparent impact phrases rather than a trained model. It distinguishes widespread or essential-task blockage from individual disruption, minor inconvenience and insufficient or conflicting evidence.
+- The frontend debounces analysis, protects manually edited category and priority fields independently, ignores stale responses and provides a per-field explanation.
+- `POST /api/requests/suggest` requires requester authentication and a valid CSRF token. Authentication retrieves the current user through the existing database-backed dependency; the recommendation service does not persist request text or recommendations and does not create or modify request records.
+- The assistant initializes its optional NLP model lazily. If it is unavailable, the rest of the application remains usable.
+- Assistant dependency pins are scikit-learn 1.6.1, NumPy 2.2.4, SciPy 1.15.2, joblib 1.4.2 and threadpoolctl 3.6.0.
+
+The reference set and rules are a small proof of concept, not production-validated. Similarity scores are not probabilities and are not displayed in the interface. See [docs/request-assistant.md](docs/request-assistant.md) for the workflow, thresholds, privacy notes and limitations.
+
 ## 3. Technology Stack
 
 | Technology | Purpose |
@@ -54,6 +75,8 @@ The implementation emphasizes security, maintainability, data integrity, separat
 | Jinja2 | HTML templating |
 | HTML, CSS and Bootstrap | User interface |
 | JavaScript | Frontend interactions and API integration |
+| scikit-learn | Local TF-IDF vectorization and cosine-similarity support |
+| NumPy, SciPy, joblib and threadpoolctl | Pinned scikit-learn runtime dependencies |
 | Starlette SessionMiddleware | Session management |
 | Argon2 | Password hashing |
 | Pytest and HTTPX | Automated API integration testing |
@@ -73,7 +96,7 @@ The implementation emphasizes security, maintainability, data integrity, separat
 Copy the repository URL from GitHub and run:
 
 ```bash
-git clone <https://github.com/Arsh26003/it-service-request-system.git>
+git clone https://github.com/Arsh26003/it-service-request-system.git
 cd it-service-request-system
 ```
 
@@ -200,6 +223,10 @@ SQLAlchemy ORM
            |
            v
 SQLite Database
+
+Optional recommendation path:
+Create Request UI -> authenticated, CSRF-protected suggestion endpoint
+                  -> lazy local assistant service -> fictional JSON examples
 ```
 
 ### Architectural Layers
@@ -210,6 +237,7 @@ SQLite Database
 - **Service:** Business logic manages requests, assignments, lifecycle transitions and history.
 - **Persistence:** SQLAlchemy models and database sessions manage relational data.
 - **Configuration:** Environment variables provide database and session configuration.
+- **Optional assistant:** The recommendation computation is local and non-persistent. Its authenticated route uses the existing database-backed current-user lookup; category examples are read from a fictional JSON reference file, and the fitted TF-IDF model is initialized on first use and cached for subsequent requests.
 
 Business rules are enforced by the backend rather than relying solely on frontend restrictions.
 
@@ -300,12 +328,15 @@ Logout accepts the CSRF token as a form field.
 |---|---|---|---|
 | GET | `/api/requests` | List authorized requests | Requester, Agent |
 | POST | `/api/requests` | Create a request | Requester |
+| POST | `/api/requests/suggest` | Suggest category and impact-based priority; creates no record | Requester with valid CSRF |
 | GET | `/api/requests/{request_id}` | Retrieve request details | Authorized users |
 | PATCH | `/api/requests/{request_id}/state` | Change request state | Authorized users, subject to lifecycle rules |
 | PATCH | `/api/requests/{request_id}/assign` | Assign request to current agent | Agent |
 | GET | `/api/requests/{request_id}/history` | Retrieve state-change history | Authorized users |
 
 The `request_id` path parameter refers to the internal numeric database identifier, not the displayed request number.
+
+The suggestion route is registered before the dynamic request-ID route. It validates the same title and description length limits as request creation, requires requester authorization and CSRF validation, and returns nullable recommendations with short explanations. Requester authorization uses the normal database-backed current-user lookup. The recommendation service does not persist the submitted text or recommendations and does not create or modify request records. Similarity scores are included for API transparency but are not shown in the UI.
 
 ### Filtering and Search
 
@@ -398,12 +429,13 @@ Expected successful response: HTTP 200 OK.
 | 409 Conflict | Assignment conflict |
 | 422 Unprocessable Entity | Input schema validation failure |
 | 500 Internal Server Error | Unexpected server or database failure |
+| 503 Service Unavailable | Optional Smart Request Assistant initialization failure |
 
 HTTP 422 is used for Pydantic schema validation failures, while HTTP 400 is used for invalid business operations.
 
 ## 11. Automated Testing
 
-The application includes 12 automated API integration tests using Pytest and FastAPI TestClient.
+The application includes 39 automated tests using Pytest and FastAPI TestClient.
 
 Run the complete test suite from the repository root:
 
@@ -413,20 +445,7 @@ python -m pytest -v
 
 ### Test Coverage
 
-| Test Scenario | Expected Result |
-|---|---|
-| Valid login | Successful authentication |
-| Invalid credentials | HTTP 401 |
-| Unauthenticated request access | HTTP 401 |
-| Agent starts a new request | Successful transition and automatic assignment |
-| New directly to Resolved | HTTP 400 |
-| Requester accesses another requester's request | HTTP 403 |
-| Valid request creation | HTTP 201 |
-| Invalid request creation | HTTP 422 |
-| Resolution without notes | HTTP 400 |
-| Hold without a reason | HTTP 400 |
-| Mutation without valid CSRF token | HTTP 403 |
-| Successful state transition | Complete history record created |
+The suite covers authentication; request creation and input validation; requester record isolation; agent assignment and lifecycle transitions; mandatory notes; CSRF; history persistence; and Smart Request Assistant category, priority, abstention, role, CSRF, failure and no-database-write behavior. Assistant tests include independent fictional examples for each category and impact phrasing, including the campus Wi-Fi/coursework case.
 
 ### Database Isolation
 
@@ -441,18 +460,18 @@ The test suite is designed not to modify the development database.
 Verified locally on December 5, 2026:
 
 ```text
-12 passed, 1 warning in 2.94s
+39 passed, 1 warning in 6.02s
 ```
 
-All three mandatory automated testing scenarios are covered.
+All three mandatory automated testing scenarios are covered. `python -m pip check` also completed with “No broken requirements found.”
 
-The warning concerns a third-party Starlette/HTTPX integration deprecation and does not prevent the tests from passing.
+The warning is a Starlette deprecation concerning use of `httpx` with `starlette.testclient` (the warning suggests `httpx2`). It does not prevent the tests from passing and remains an acknowledged dependency limitation.
 
-### Manual Testing
+### Manual API, Browser and User-Acceptance Testing
 
-Manual verification was also performed through the browser interface and REST API, including authentication, request submission, assignment, lifecycle transitions, required notes, requester reopening and closure, history tracking and unauthorized access.
+I manually checked the REST API for authentication, CSRF, request operations, authorization, lifecycle transitions and history, and used the browser to exercise requester and agent workflows. I visually inspected the login page at desktop size and used request-form and assistant testing to evaluate validation feedback and usability. These manual checks are separate from the automated suite and do not provide automated browser coverage.
 
-Automated tests cover API integration. Browser workflows were verified manually.
+User-acceptance testing led to iterative corrections, including visible feedback for missing hold, resolution and reopen reasons; closure confirmation feedback; automatic suggestions with stale-response and manual-selection protection; and priority guidance for natural individual-impact descriptions. I also manually verified the assistant recommendation for multiple students unable to access their campus accounts: category **Account & Access**, priority **High**. Full keyboard-only, screen-reader, zoom/reflow and formal accessibility verification remain outstanding. The application uses accessibility-oriented patterns but does not claim WCAG or AODA compliance.
 
 ## 12. Assumptions and Design Decisions
 
@@ -472,7 +491,16 @@ Automated tests cover API integration. Browser workflows were verified manually.
 - SQLite was selected to simplify local installation and demonstration.
 - The application is intended for local demonstration rather than production deployment.
 
-## 13. Future Improvements
+## 13. Known Limitations
+
+- The assistant uses a small fictional dataset and simple impact phrase rules; neither has production-level accuracy validation or broad language coverage.
+- Similarity thresholds are proof-of-concept settings, not tuned or validated measurements. Priority rules may abstain on natural wording they do not recognize.
+- A manually edited category or priority stays protected from automatic suggestions even if the field is cleared and suggestions are later re-enabled.
+- A fresh clone and clean installation have not been independently verified.
+- The test suite reports an existing Starlette/HTTPX `TestClient` deprecation warning, although `pip check` is clean.
+- Full keyboard-only, screen-reader, zoom/reflow and formal accessibility audits remain outstanding. The UI is accessibility-oriented, with no WCAG or AODA compliance claim.
+
+## 14. Future Improvements
 
 Given additional development time, the following improvements would be considered:
 
@@ -484,51 +512,31 @@ Given additional development time, the following improvements would be considere
 - Introduce request-number collision retry handling.
 - Support a production database such as PostgreSQL.
 - Expand automated browser testing, concurrency testing and accessibility verification.
+- Evaluate assistant recommendation quality, false suggestions and abstentions against a larger, representative, privacy-reviewed dataset before considering production use.
 - Improve operational monitoring and structured logging.
 
 These improvements are outside the current assignment scope.
 
-## 14. AI Usage
+## 15. AI Usage
 
-AI coding assistants were used as development and learning tools to support the implementation of this application. Their use included architectural discussions, code generation, debugging, technical explanations and documentation.
+I used ChatGPT and GitHub Copilot as engineering tools throughout the project. Both assisted with code generation; I analyzed the assignment requirements, made the architecture and scope decisions, directed implementation, evaluated usability, manually tested workflows and requested iterative refinements based on test results and user feedback.
 
-### ChatGPT
+### Contributions
 
-ChatGPT was used to support:
+- I used ChatGPT to explore requirements and architecture, and to assist with backend implementation and code generation, including the Smart Request Assistant's TF-IDF category workflow and impact-based priority rules.
+- I used GitHub Copilot to assist with frontend implementation and code generation, API integration, visual refinements, validation feedback, debugging and regression-test generation.
+- I used both tools for technical explanations, learning support and documentation. Their contributions overlapped during debugging, test design and iterative feature refinement.
 
-- Requirements analysis, architectural planning and evaluation of design decisions.
-- Database modelling and application structure.
-- Implementation guidance and generation of portions of the backend code.
-- Implementation of authentication, authorization, CSRF protection and lifecycle validation.
-- Troubleshooting, code review and technical explanations.
-- Technical documentation.
+### Engineering Decisions and Verification
 
-### GitHub Copilot
+I chose a layered FastAPI application and kept the assistant local, optional and non-persistent. I set the feature's boundaries, reviewed generated suggestions while integrating them, and used automated tests and manual API/browser checks to evaluate behavior. User-acceptance feedback led to corrections in lifecycle validation feedback, the assistant workflow and priority guidance.
 
-GitHub Copilot was used to support:
+The final automated run completed with **39 passed and one existing deprecation warning**; `python -m pip check` found no broken requirements. JavaScript syntax, template rendering and documentation formatting checks also passed. Manual accessibility evaluation was limited to visual inspection and interaction feedback; full keyboard, screen-reader, zoom/reflow and formal WCAG/AODA assessment remain outstanding.
 
-- Frontend code generation and integration with existing backend functionality.
-- User interface interactions and validation feedback.
-- Frontend refinements and bug fixes.
-- Generation of automated API integration tests and test fixtures.
-
-### Developer Involvement and Verification
-
-Development was carried out incrementally, with implementation decisions guided by the assignment requirements. AI-generated recommendations and code were reviewed, integrated and tested throughout the development process.
-
-Verification activities included:
-
-- Reviewing application architecture, database relationships and business logic against the assignment requirements.
-- Executing and testing backend functionality through the REST API.
-- Manually testing requester and agent workflows, including access restrictions and lifecycle transitions.
-- Identifying missing validation feedback for mandatory lifecycle notes during frontend testing and correcting the issue.
-- Verifying authentication, authorization, history tracking and server-side validation.
-- Executing the automated test suite locally, with all 12 tests passing.
-
-AI assistance was used to accelerate implementation and support technical learning. Responsibility for implementation decisions, integration, verification and the submitted application remains with the developer.
-
-## 15. Project Scope
+## 16. Project Scope
 
 This application was developed for technical assessment and demonstration purposes. It uses fictional data and is not connected to University of Toronto production systems.
+
+The ten mandatory assignment requirements are tracked separately in [docs/requirements.md](docs/requirements.md); the Smart Request Assistant is an optional enhancement and does not replace them.
 
 It is not intended to be deployed as a production service without further security, operational and scalability improvements.

@@ -1,32 +1,32 @@
 # Requirements Traceability Matrix
 
-**Project:** Campus IT Service Request Tracker  
-**Last updated:** December 5, 2026  
+**Project:** Campus IT Service Request Tracker
+**Last updated:** December 6, 2026
 **Source:** UTSC Application Developer — Technical Assignment & Presentation, pages 1–4
 
 ## 1. Status Definitions
 
 - **Implemented:** Functionality exists in the application.
-- **Manually verified:** Successful manual execution has been reported.
-- **Partial:** Some acceptance criteria remain outstanding.
-- **Pending:** Implementation or verification has not been completed.
+- **Automated verification passed:** The corresponding automated tests passed in the latest full run.
+- **Manual verification:** The scenario was exercised manually; it is distinct from repeatable automated coverage.
+- **Pending:** A specifically identified implementation or verification task remains outstanding.
 
-Manual verification does not replace automated testing.
+Manual verification does not replace automated testing. The ten requirements below are the original mandatory assignment requirements. The Smart Request Assistant and UI modernization are optional enhancements and do not replace or alter these requirements.
 
 ## 2. Mandatory Requirements
 
 | ID | Requirement | Implementation Evidence | Status |
 |---|---|---|---|
-| R01 | Sign-in and roles | Authentication router, security service, User model, seed script | Implemented; README confirmation pending |
-| R02 | Submit a request | Creation schema, POST endpoint, request service | Implemented; core workflows manually verified |
-| R03 | View requests | List and view endpoints, authorization, filtering, nested user summaries | Implemented; core workflows manually verified |
-| R04 | Work a request | Assignment and state update endpoints | Implemented; core workflows manually verified |
-| R05 | Lifecycle rules | Centralized lifecycle validation service | Implemented; manually verified |
-| R06 | History | RequestHistory model, transactional state updates, history endpoint | Implemented; core workflows manually verified |
-| R07 | REST API | JSON endpoints and generated OpenAPI documentation | Implemented; README API reference drafted |
-| R08 | Database | SQLite, SQLAlchemy, Alembic migrations, seed script | Implemented; manually verified |
-| R09 | Automated tests | Pytest and TestClient suite in tests/ | 12 passed; all mandatory scenarios covered |
-| R10 | README | README draft prepared | Local save and final review pending |
+| R01 | Sign-in and roles | Authentication router, security service, User model, seed script and documented demo accounts | Implemented; authentication tests passed |
+| R02 | Submit a request | Creation schema, POST endpoint, request service and requester form | Implemented; creation tests passed; browser retest of invalid creation input remains pending |
+| R03 | View requests | List/detail endpoints, authorization, filtering and nested user summaries | Implemented; record-isolation test passed; requester/agent workflows manually exercised |
+| R04 | Work a request | Assignment and state-update endpoints with agent controls | Implemented; assignment/lifecycle tests passed; agent workflows manually exercised |
+| R05 | Lifecycle rules | Centralized lifecycle validation and frontend validation feedback | Implemented; lifecycle regressions passed; manual feedback informed validation refinements |
+| R06 | History | RequestHistory model, transactional state updates and history endpoint | Implemented; history persistence test passed; history view manually exercised |
+| R07 | REST API | JSON endpoints, generated OpenAPI documentation and README endpoint reference | Implemented; API/security tests passed |
+| R08 | Database | SQLite, SQLAlchemy, Alembic migrations, constraints and seed script | Implemented; tests use an isolated temporary database; clean-clone setup remains unverified |
+| R09 | Automated tests | Pytest and TestClient suite in `tests/` | 39 passed, 1 existing deprecation warning; all mandatory scenarios covered |
+| R10 | README | Setup, architecture, API, test, AI-use and scope documentation | Updated; content review complete |
 
 ## 3. Detailed Acceptance Criteria
 
@@ -38,7 +38,7 @@ Manual verification does not replace automated testing.
 - [x] Working backend authentication.
 - [x] Invalid credentials rejected.
 - [x] Login user interface.
-- [ ] Demo credentials documented in README.
+- [x] Demo credentials documented in README.
 
 ### R02 — Submit a Request
 
@@ -104,7 +104,7 @@ Manual verification does not replace automated testing.
 - [x] Appropriate HTTP methods.
 - [x] Appropriate HTTP status codes.
 - [x] Interactive Swagger documentation.
-- [ ] Document endpoints in README or include an OpenAPI file or Postman collection.
+- [x] Document endpoints in README or include an OpenAPI file or Postman collection.
 - [x] Final API regression verification.
 
 ### R08 — Database
@@ -133,44 +133,45 @@ Additional automated coverage (passed unless noted):
 - [x] Mandatory transition notes.
 - [x] Automatic assignment.
 - [x] History persistence.
+- [x] Smart Request Assistant category/priority behavior, abstention and API security.
 - Closed-state restrictions: manually verified; not automated.
 - Search combined with record-level authorization: not automated.
 - Repeated self-assignment: manually verified; not automated.
 
 ### R10 — README
 
-- [ ] Project overview.
-- [ ] Installation instructions.
-- [ ] Environment configuration.
-- [ ] Database migration and seed instructions.
-- [ ] Application execution instructions.
-- [ ] Demo accounts and credentials.
-- [ ] Short architecture overview.
-- [ ] API documentation.
-- [ ] Assumptions.
-- [ ] AI Usage section.
-- [ ] Automated test execution instructions.
-- [ ] Future improvements.
+- [x] Project overview.
+- [x] Installation instructions.
+- [x] Environment configuration.
+- [x] Database migration and seed instructions.
+- [x] Application execution instructions.
+- [x] Demo accounts and credentials.
+- [x] Short architecture overview.
+- [x] API documentation, including the optional suggestion endpoint.
+- [x] Assumptions.
+- [x] AI Usage section.
+- [x] Automated test execution instructions.
+- [x] Future improvements.
 
 ## 4. Lifecycle Verification Matrix
 
 | ID | Scenario | Expected Result | Manual Status | Automated Status |
 |---|---|---|---|---|
-| LC01 | Agent: New to In Progress | Success; auto-assign if unassigned | Passed (reported) | Passed |
-| LC02 | Agent: In Progress to On Hold with reason | Success | Passed (reported) | Not automated |
-| LC03 | Agent: In Progress to On Hold without reason | HTTP 400 | Passed (reported) | Passed |
-| LC04 | Agent: On Hold to In Progress | Success | Passed (reported) | Not automated |
-| LC05 | Agent: In Progress to Resolved with notes | Success | Passed (reported) | Not automated |
-| LC06 | Agent: Resolve without notes | HTTP 400 | Passed (reported) | Passed |
-| LC07 | Requester: Own Resolved to In Progress with reason | Success | Passed (reported) | Not automated |
-| LC08 | Requester: Reopen without reason | HTTP 400 | Passed (reported) | Not automated |
-| LC09 | Requester: Own Resolved to Closed | Success | Passed (reported) | Not automated |
-| LC10 | Agent: Resolved to Closed | Success | Passed (reported) | Not automated |
+| LC01 | Agent: New to In Progress | Success; auto-assign if unassigned | Passed manually | Passed |
+| LC02 | Agent: In Progress to On Hold with reason | Success | Passed manually | Not automated |
+| LC03 | Agent: In Progress to On Hold without reason | HTTP 400 | Passed manually | Passed |
+| LC04 | Agent: On Hold to In Progress | Success | Passed manually | Not automated |
+| LC05 | Agent: In Progress to Resolved with notes | Success | Passed manually | Not automated |
+| LC06 | Agent: Resolve without notes | HTTP 400 | Passed manually | Passed |
+| LC07 | Requester: Own Resolved to In Progress with reason | Success | Passed manually | Not automated |
+| LC08 | Requester: Reopen without reason | HTTP 400 | Passed manually | Not automated |
+| LC09 | Requester: Own Resolved to Closed | Success | Passed manually | Not automated |
+| LC10 | Agent: Resolved to Closed | Success | Passed manually | Not automated |
 | LC11 | Agent: New to Resolved | HTTP 400 | Not separately confirmed | Passed |
-| LC12 | Requester: In Progress to Resolved | HTTP 403 | Passed (reported) | Not automated |
-| LC13 | Agent: Resolved to In Progress | HTTP 403 | Passed (reported) | Not automated |
-| LC14 | Any transition from Closed | HTTP 400 | Passed (reported) | Not automated |
-| LC15 | Requester accesses another requester's request | HTTP 403 | Passed (reported) | Passed |
+| LC12 | Requester: In Progress to Resolved | HTTP 403 | Passed manually | Not automated |
+| LC13 | Agent: Resolved to In Progress | HTTP 403 | Passed manually | Not automated |
+| LC14 | Any transition from Closed | HTTP 400 | Passed manually | Not automated |
+| LC15 | Requester accesses another requester's request | HTTP 403 | Passed manually | Passed |
 
 ## 5. Additional Enhancements
 
@@ -186,6 +187,10 @@ Additional automated coverage (passed unless noted):
 | E08 | Centralized database error handling | Implemented; failure-path testing pending |
 | E09 | Application health endpoint | Implemented |
 | E10 | Dashboard summary cards and visual status indicators | Implemented; manually observed |
+| E11 | Modernized two-tier navigation, shared branding and refined visual hierarchy | Implemented; refined through user-acceptance testing |
+| E12 | Role-specific requester and agent dashboard summaries | Implemented; requester/agent visibility remains authorization-scoped |
+| E13 | Accessibility-oriented labels, focus, live feedback and responsive styling | Implemented; no formal WCAG/AODA audit or complete manual accessibility review |
+| E14 | Optional Smart Request Assistant with TF-IDF category guidance and impact-based priority rules | Implemented; 39-test suite passed; not production-validated |
 
 ## 6. Repository Compliance
 
@@ -222,10 +227,10 @@ The checklist below refers to the final presentation rehearsal, not development 
 
 ## 8. Submission Checklist
 
-- [ ] All mandatory requirements satisfied.
+- [x] All ten mandatory requirements implemented.
 - [x] Automated tests pass.
-- [ ] README complete.
-- [ ] AI Usage disclosure accurate and complete.
+- [x] README complete.
+- [x] AI Usage disclosure updated with contribution and verification scope.
 - [ ] Repository security verified.
 - [ ] Repository access confirmed.
 - [ ] Presentation slides finalized.
@@ -236,10 +241,10 @@ The checklist below refers to the final presentation rehearsal, not development 
 
 ## 9. Verification Notes
 
-The current matrix is based on the official assignment, source-code review and reported manual testing.
+This matrix is based on the assignment, source-code inspection and manual testing. The final automated run on December 5, 2026 returned **39 passed, 1 warning in 6.02s**; `python -m pip check` returned “No broken requirements found.” The warning is an existing Starlette/HTTPX `TestClient` deprecation. JavaScript syntax, Jinja template rendering, CSS structure and `git diff --check` also passed.
 
-Frontend implementation and core browser workflows are complete. The local Pytest run on December 5 returned **12 passed, 1 warning in 2.94s**. The warning concerns the Starlette/HTTPX integration deprecation. All three mandatory automated scenarios passed.
+I manually tested REST API operations for authentication, CSRF, request creation and retrieval, authorization, lifecycle transitions and history, and used the browser to exercise requester and agent workflows. A desktop visual inspection of the login page was also performed. User-acceptance testing identified missing lifecycle feedback and Smart Request Assistant priority/UI issues; I corrected the feedback, priority rules and presentation, then added regression coverage. I also manually verified a multi-student campus-account scenario, which recommended **Account & Access** and **High**. A systematic keyboard, screen-reader, zoom/reflow and responsive-accessibility review and fresh-clone database setup remain pending.
 
-The latest backend cleanup, eager-loading changes and centralized exception handler were implemented after the reviewed repository snapshot. The core API regression suite has since passed; targeted database failure-path and concurrency testing were not performed.
+The assistant is an optional enhancement, not an assignment requirement. It uses 60 fictional examples and simple priority phrase rules; no production-level accuracy, fairness or language-coverage validation has been performed. A manually edited category or priority remains protected even if cleared and automatic suggestions are re-enabled.
 
-README content has been drafted but its local save and final review have not been confirmed. Fresh-clone setup, final repository audit, remaining browser checks, presentation rehearsal and submission remain outstanding. Frontend and test implementation evidence is based on reported results and screenshots, not a new independent source audit.
+The README and design documentation are now updated. Repository security review, secret scan, presentation rehearsal and external submission steps remain outside this documentation update.
