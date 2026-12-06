@@ -10,28 +10,83 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   {% if active_page != "login" %}
-  <nav class="navbar navbar-expand-lg navbar-dark app-navbar" aria-label="Primary navigation">
-    <div class="container-fluid px-3 px-lg-4">
-      <a class="navbar-brand fw-bold" href="/dashboard">Campus IT Service Desk</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#primaryNav" aria-controls="primaryNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="primaryNav">
-        <ul class="navbar-nav me-auto">
-          <li class="nav-item"><a class="nav-link" href="/dashboard">Dashboard</a></li>
-        </ul>
-        <div class="d-flex align-items-center gap-3">
-          <div class="text-white-75 small text-end d-none d-md-block">
-            <div id="nav-user-name" class="fw-semibold"></div>
-            <div id="nav-user-role"></div>
+  <header class="app-shell-header">
+    <div class="app-navbar">
+      <div class="app-navbar-inner">
+        <a class="brand-link" href="/dashboard">
+          <span class="brand-mark header-brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 13v-2a8 8 0 0 1 16 0v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              <rect x="3.5" y="11.5" width="4" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/>
+              <rect x="16.5" y="11.5" width="4" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M17 18c-.5 1.2-1.6 2-3.1 2H12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-name">Campus IT Service Desk</span>
+            <span class="brand-caption">Service management portal</span>
+          </span>
+        </a>
+        <div class="profile-menu" id="profile-menu" hidden>
+          <button id="profile-toggle" class="profile-toggle" type="button" aria-expanded="false" aria-controls="profile-dropdown">
+            <span id="nav-user-avatar" class="profile-avatar" aria-hidden="true"></span>
+            <span class="user-summary">
+              <span class="user-summary-name" id="nav-user-name"></span>
+              <span class="user-summary-role" id="nav-user-role"></span>
+            </span>
+            <svg class="profile-chevron" aria-hidden="true" viewBox="0 0 20 20" fill="none">
+              <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="visually-hidden">Account options</span>
+          </button>
+          <div id="profile-dropdown" class="profile-dropdown" hidden>
+            <button id="logout-button" class="profile-logout-button" type="button">
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+                <path d="M8 3.5H4.5v13H8M10 6l4 4-4 4M6.5 10H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Log out</span>
+            </button>
           </div>
-          <button id="logout-button" class="btn btn-outline-light btn-sm" type="button">Log out</button>
         </div>
       </div>
     </div>
-  </nav>
+    <nav class="app-secondary-nav" aria-label="Primary navigation">
+      <div class="app-secondary-nav-inner">
+        <ul class="app-nav-list">
+          <li data-nav-role="Requester" hidden>
+            <a class="app-nav-link" data-nav-page="requests" href="/dashboard">
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+                <path d="M5 4.5h10M5 8h10M5 11.5h6M5 15h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <rect x="2.75" y="2.75" width="14.5" height="14.5" rx="2" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+              <span>My requests</span>
+            </a>
+          </li>
+          <li data-nav-role="Requester" hidden>
+            <a class="app-nav-link" data-nav-page="new-request" href="/requests/new">
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+                <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+              <span>New request</span>
+            </a>
+          </li>
+          <li data-nav-role="Agent" hidden>
+            <a class="app-nav-link" data-nav-page="requests" href="/dashboard">
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+                <rect x="3" y="3" width="5.5" height="5.5" rx="1" stroke="currentColor" stroke-width="1.5"/>
+                <rect x="11.5" y="3" width="5.5" height="5.5" rx="1" stroke="currentColor" stroke-width="1.5"/>
+                <rect x="3" y="11.5" width="5.5" height="5.5" rx="1" stroke="currentColor" stroke-width="1.5"/>
+                <rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+              <span>Requests</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  </header>
   {% endif %}
-  <main id="main-content" class="{% block main_class %}container py-4{% endblock %}">
+  <main id="main-content" class="{% block main_class %}container py-4{% endblock %}" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
   <script src="/static/js/bootstrap.bundle.min.js"></script>
@@ -39,12 +94,55 @@
   {% if active_page != "login" %}
   <script>
     document.addEventListener("DOMContentLoaded", async () => {
-      await CampusAPI.requireAuth();
-      const user = await CampusAPI.currentUser();
-      if (user) {
-        document.querySelector("#nav-user-name").textContent = user.name;
-        document.querySelector("#nav-user-role").textContent = user.role;
+      const user = await CampusAPI.requireAuth();
+      if (!user) return;
+
+      document.querySelector("#nav-user-name").textContent = user.name;
+      document.querySelector("#nav-user-role").textContent = user.role;
+      document.querySelector("#nav-user-avatar").textContent = user.name
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => Array.from(part)[0])
+        .join("")
+        .toLocaleUpperCase();
+
+      const profileMenu = document.querySelector("#profile-menu");
+      profileMenu.hidden = false;
+      document.querySelectorAll("[data-nav-role]").forEach((item) => {
+        item.hidden = item.dataset.navRole !== user.role;
+      });
+
+      const activeNavPage = user.role === "Requester" && window.location.pathname === "/requests/new"
+        ? "new-request"
+        : "requests";
+      document.querySelectorAll("[data-nav-page]").forEach((link) => {
+        const isActive = !link.closest("[data-nav-role]").hidden && link.dataset.navPage === activeNavPage;
+        link.classList.toggle("active", isActive);
+        if (isActive) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
+
+      const profileToggle = document.querySelector("#profile-toggle");
+      const profileDropdown = document.querySelector("#profile-dropdown");
+      function setProfileOpen(isOpen) {
+        profileDropdown.hidden = !isOpen;
+        profileToggle.setAttribute("aria-expanded", String(isOpen));
       }
+
+      profileToggle.addEventListener("click", () => {
+        setProfileOpen(profileDropdown.hidden);
+      });
+      document.addEventListener("click", (event) => {
+        if (!profileMenu.contains(event.target)) setProfileOpen(false);
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !profileDropdown.hidden) {
+          setProfileOpen(false);
+          profileToggle.focus();
+        }
+      });
       document.querySelector("#logout-button").addEventListener("click", async () => {
         await CampusAPI.logout();
         window.location.assign("/login");

@@ -2,27 +2,51 @@
 {% block title %}Sign in | Campus IT Service Desk{% endblock %}
 {% block main_class %}login-shell{% endblock %}
 {% block content %}
-<div class="login-card card shadow-sm">
-  <div class="card-body p-4 p-md-5">
-    <div class="text-center mb-4">
-      <h1 class="h3 app-title">Campus IT Service Desk</h1>
-      <p class="text-secondary mb-0">Sign in to submit or manage IT service requests.</p>
+<div class="login-layout">
+  <section class="login-intro" aria-labelledby="login-welcome">
+    <div class="login-brand">
+      <span class="brand-mark header-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M4 13v-2a8 8 0 0 1 16 0v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <rect x="3.5" y="11.5" width="4" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/>
+          <rect x="16.5" y="11.5" width="4" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M17 18c-.5 1.2-1.6 2-3.1 2H12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="eyebrow">Campus IT Service Desk</span>
     </div>
-    <div id="login-feedback" class="alert alert-danger d-none" role="alert" aria-live="polite"></div>
+    <h1 id="login-welcome">IT help, made easier.</h1>
+    <p class="login-intro-copy">Submit a service request and follow its progress from one secure place.</p>
+    <ul class="login-benefits">
+      <li><span aria-hidden="true">01</span> Tell us what you need</li>
+      <li><span aria-hidden="true">02</span> Track updates as work progresses</li>
+      <li><span aria-hidden="true">03</span> Review the resolution and history</li>
+    </ul>
+    <p class="login-note">For campus IT service requests. This application is a demonstration project, not an official university service.</p>
+  </section>
+  <section class="login-card" aria-labelledby="login-heading">
+    <div class="login-card-heading">
+      <p class="eyebrow mb-2">Welcome back</p>
+      <h2 id="login-heading">Sign in to your account</h2>
+      <p class="text-secondary mb-0">Use your service desk account to continue.</p>
+    </div>
+    <div id="login-feedback" class="alert alert-danger d-none" role="alert" aria-live="assertive"></div>
     <form id="login-form" novalidate>
-      <div class="mb-3">
+      <div class="field-group">
         <label for="email" class="form-label">Email address</label>
-        <input type="email" class="form-control" id="email" name="email" autocomplete="username" required>
+        <input type="email" class="form-control form-control-lg" id="email" name="email" autocomplete="username" aria-describedby="login-feedback" required>
       </div>
-      <div class="mb-4">
+      <div class="field-group">
         <label for="password" class="form-label">Password</label>
-        <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required>
+        <input type="password" class="form-control form-control-lg" id="password" name="password" autocomplete="current-password" aria-describedby="login-feedback" required>
       </div>
-      <button id="login-submit" type="submit" class="btn btn-primary w-100">
-        <span class="button-label">Sign in</span>
+      <button id="login-submit" type="submit" class="btn btn-primary btn-lg w-100">
+        <span class="button-label" aria-live="polite" aria-atomic="true">Sign in</span>
+        <span class="button-spinner spinner-border spinner-border-sm ms-2 d-none" aria-hidden="true"></span>
       </button>
     </form>
-  </div>
+    <p class="login-security-note"><span aria-hidden="true">●</span> Your session is protected and managed securely.</p>
+  </section>
 </div>
 {% endblock %}
 {% block scripts %}

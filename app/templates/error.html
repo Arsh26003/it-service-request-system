@@ -2,8 +2,10 @@
 {% block title %}Error | Campus IT Service Desk{% endblock %}
 {% block content %}
 <div class="empty-state">
+  <span class="empty-state-mark" aria-hidden="true">!</span>
+  <p class="eyebrow mb-2">Something went wrong</p>
   <h1 class="h4">The page could not be loaded</h1>
-  <p class="text-secondary">{{ message or "An unexpected error occurred." }}</p>
-  <a href="/dashboard" class="btn btn-primary">Return to dashboard</a>
+  <p class="text-secondary">{{ message or "An unexpected error occurred. Please try again." }}</p>
+  <a href="/dashboard" class="btn btn-primary">Return to requests</a>
 </div>
 {% endblock %}

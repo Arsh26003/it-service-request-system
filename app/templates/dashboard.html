@@ -1,70 +1,151 @@
 {% extends "base.html" %}
-{% block title %}Dashboard | Campus IT Service Desk{% endblock %}
+{% block title %}Requests | Campus IT Service Desk{% endblock %}
+{% block main_class %}container py-3 dashboard-shell{% endblock %}
 {% block content %}
-<div class="d-flex flex-column flex-md-row justify-content-between align-md-items-end gap-3 mb-4">
-  <div>
-    <p class="text-secondary mb-1" id="dashboard-user-role"></p>
-    <h1 class="h2 mb-0">Service Requests</h1>
+<header class="dashboard-heading">
+  <div class="dashboard-welcome">
+    <p class="dashboard-kicker" id="dashboard-user-role"></p>
+    <h1 id="dashboard-greeting">Service requests</h1>
+    <p id="dashboard-description"></p>
   </div>
-  <a id="new-request-button" href="/requests/new" class="btn btn-primary d-none">New request</a>
-</div>
+  <a id="new-request-button" href="/requests/new" class="btn btn-primary d-none">
+    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+      <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <span>New request</span>
+  </a>
+</header>
 
-<div id="summary-grid" class="row g-3 mb-4" aria-label="Request summary">
-  <div class="col-6 col-lg-2"><div class="card summary-card"><div class="card-body"><div id="count-total" class="summary-value">-</div><div class="summary-label">Total</div></div></div></div>
-  <div class="col-6 col-lg-2"><div class="card summary-card"><div class="card-body"><div id="count-new" class="summary-value">-</div><div class="summary-label">New</div></div></div></div>
-  <div class="col-6 col-lg-2"><div class="card summary-card"><div class="card-body"><div id="count-in-progress" class="summary-value">-</div><div class="summary-label">In Progress</div></div></div></div>
-  <div class="col-6 col-lg-2"><div class="card summary-card"><div class="card-body"><div id="count-on-hold" class="summary-value">-</div><div class="summary-label">On Hold</div></div></div></div>
-  <div class="col-6 col-lg-2"><div class="card summary-card"><div class="card-body"><div id="count-resolved" class="summary-value">-</div><div class="summary-label">Resolved</div></div></div></div>
-  <div class="col-6 col-lg-2"><div class="card summary-card"><div class="card-body"><div id="count-closed" class="summary-value">-</div><div class="summary-label">Closed</div></div></div></div>
-</div>
+<section class="dashboard-overview" aria-labelledby="overview-heading">
+  <div class="overview-heading">
+    <h2 id="overview-heading">Request overview</h2>
+  </div>
+  <div class="metrics-grid">
+    <article class="metric-card metric-total">
+      <span id="total-requests-label" class="metric-label">My requests</span>
+      <span class="metric-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="4" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="14" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="14" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/></svg>
+      </span>
+      <strong id="count-total" class="metric-value">—</strong>
+    </article>
+    <article class="metric-card metric-new">
+      <span class="metric-label">New</span>
+      <span class="metric-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v4l2.5 1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <strong id="count-new" class="metric-value">—</strong>
+    </article>
+    <article class="metric-card metric-progress">
+      <span class="metric-label">In progress</span>
+      <span class="metric-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M19 8.5A7.5 7.5 0 0 0 6 6L4.5 8M4.5 8V4.5M4.5 8H8M5 15.5A7.5 7.5 0 0 0 18 18l1.5-2M19.5 16v3.5M19.5 16H16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <strong id="count-in-progress" class="metric-value">—</strong>
+    </article>
+    <article class="metric-card metric-hold">
+      <span class="metric-label">On hold</span>
+      <span class="metric-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="1.7"/><path d="M10 9v6M14 9v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </span>
+      <strong id="count-on-hold" class="metric-value">—</strong>
+    </article>
+    <article class="metric-card metric-resolved">
+      <span class="metric-label">Resolved</span>
+      <span class="metric-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="1.7"/><path d="m8.5 12 2.2 2.2 4.8-4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <strong id="count-resolved" class="metric-value">—</strong>
+    </article>
+    <article class="metric-card metric-closed">
+      <span class="metric-label">Closed</span>
+      <span class="metric-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 8h14v11H5zM4 5h16v3H4zM10 12h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <strong id="count-closed" class="metric-value">—</strong>
+    </article>
+  </div>
+  <div id="status-distribution" class="status-distribution" aria-labelledby="status-distribution-heading">
+    <h3 id="status-distribution-heading">Requests by status</h3>
+    <div id="status-distribution-bar" class="status-distribution-bar" aria-hidden="true">
+      <span id="status-segment-new" class="distribution-segment distribution-new"></span>
+      <span id="status-segment-in-progress" class="distribution-segment distribution-progress"></span>
+      <span id="status-segment-on-hold" class="distribution-segment distribution-hold"></span>
+      <span id="status-segment-resolved" class="distribution-segment distribution-resolved"></span>
+      <span id="status-segment-closed" class="distribution-segment distribution-closed"></span>
+    </div>
+    <p id="status-distribution-empty" class="status-distribution-empty d-none" role="status" aria-live="polite">There are no requests to display.</p>
+    <ul class="status-distribution-legend" aria-label="Request counts and percentages by status">
+      <li><span class="distribution-dot distribution-new" aria-hidden="true"></span><span class="distribution-label">New</span><strong id="distribution-new">—</strong></li>
+      <li><span class="distribution-dot distribution-progress" aria-hidden="true"></span><span class="distribution-label">In progress</span><strong id="distribution-in-progress">—</strong></li>
+      <li><span class="distribution-dot distribution-hold" aria-hidden="true"></span><span class="distribution-label">On hold</span><strong id="distribution-on-hold">—</strong></li>
+      <li><span class="distribution-dot distribution-resolved" aria-hidden="true"></span><span class="distribution-label">Resolved</span><strong id="distribution-resolved">—</strong></li>
+      <li><span class="distribution-dot distribution-closed" aria-hidden="true"></span><span class="distribution-label">Closed</span><strong id="distribution-closed">—</strong></li>
+    </ul>
+  </div>
+</section>
 
-<p id="summary-context" class="text-secondary small mb-2">Summary of all authorized requests.</p>
-<div class="card mb-4">
-  <div class="card-body">
-    <div class="row g-3 align-items-end">
-      <div class="col-md-5">
-        <label for="search-input" class="form-label">Search</label>
-        <input id="search-input" type="search" class="form-control" placeholder="Request number or title">
-      </div>
-      <div class="col-md-3">
-        <label for="priority-filter" class="form-label">Priority</label>
-        <select id="priority-filter" class="form-select">
-          <option value="">All priorities</option>
-          <option value="Low">Low</option>
-          <option value="Medium">Medium</option>
-          <option value="High">High</option>
-        </select>
-      </div>
-      <div id="state-filter-wrap" class="col-md-3 d-none">
-        <label for="state-filter" class="form-label">State</label>
-        <select id="state-filter" class="form-select">
-          <option value="">All states</option>
-          <option value="New">New</option>
-          <option value="In Progress">In Progress</option>
-          <option value="On Hold">On Hold</option>
-          <option value="Resolved">Resolved</option>
-          <option value="Closed">Closed</option>
-        </select>
-      </div>
+<section class="request-workspace" aria-labelledby="request-list-heading">
+  <div class="request-list-heading">
+    <div>
+      <h2 id="request-list-heading">Requests</h2>
+      <p id="request-list-description">Your requests and their latest status.</p>
+    </div>
+    <span id="request-result-count" class="request-result-count" role="status" aria-live="polite" aria-atomic="true"></span>
+  </div>
+
+  <div class="request-toolbar">
+    <div class="toolbar-search">
+      <label for="search-input" class="visually-hidden">Search requests</label>
+      <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+        <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.6"/>
+        <path d="m12.5 12.5 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <input id="search-input" type="search" class="form-control" placeholder="Search by request number or title">
+    </div>
+    <div class="toolbar-filter">
+      <label for="priority-filter" class="visually-hidden">Filter by priority</label>
+      <select id="priority-filter" class="form-select">
+        <option value="">All priorities</option>
+        <option value="Low">Low priority</option>
+        <option value="Medium">Medium priority</option>
+        <option value="High">High priority</option>
+      </select>
+    </div>
+    <div id="state-filter-wrap" class="toolbar-filter d-none">
+      <label for="state-filter" class="visually-hidden">Filter by state</label>
+      <select id="state-filter" class="form-select">
+        <option value="">All states</option>
+        <option value="New">New</option>
+        <option value="In Progress">In progress</option>
+        <option value="On Hold">On hold</option>
+        <option value="Resolved">Resolved</option>
+        <option value="Closed">Closed</option>
+      </select>
     </div>
   </div>
-</div>
 
-<div id="dashboard-feedback" class="alert d-none" role="alert" aria-live="polite"></div>
-<div id="dashboard-loading" class="text-center py-5" role="status">Loading requests...</div>
-<div id="dashboard-empty" class="empty-state d-none">
-  <h2 class="h5">No requests found</h2>
-  <p class="text-secondary mb-0">No authorized requests match the current filters.</p>
-</div>
-<div id="request-table-wrap" class="table-responsive d-none">
-  <table class="table align-middle mb-0">
-    <thead><tr>
-      <th>Request</th><th>Title</th><th>State</th><th>Priority</th>
-      <th>Requester</th><th>Assigned agent</th><th>Created</th><th>Updated</th>
-    </tr></thead>
-    <tbody id="request-table-body"></tbody>
-  </table>
-</div>
+  <div id="dashboard-feedback" class="alert d-none" role="alert" aria-live="assertive"></div>
+  <div id="dashboard-loading" class="loading-state" role="status">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    <span>Loading requests...</span>
+  </div>
+  <div id="dashboard-empty" class="empty-state d-none" role="status" aria-live="polite" aria-atomic="true">
+    <span class="empty-state-mark" aria-hidden="true">—</span>
+    <h2 class="h5">No requests found</h2>
+    <p class="text-secondary mb-3">No requests match the current filters.</p>
+    <a id="empty-create-link" href="/requests/new" class="btn btn-outline-primary d-none">Create your first request</a>
+  </div>
+  <div id="request-table-wrap" class="table-responsive d-none" tabindex="0" role="region" aria-label="Request results table. Scroll horizontally to view all columns.">
+    <table class="table request-table align-middle mb-0">
+      <caption class="visually-hidden">Service requests, their statuses and priorities, and related people and dates.</caption>
+      <thead><tr>
+        <th scope="col">Request</th><th scope="col">Title</th><th scope="col">Status</th><th scope="col">Priority</th>
+        <th scope="col">Requester</th><th scope="col">Assigned agent</th><th scope="col">Created</th><th scope="col">Updated</th>
+      </tr></thead>
+      <tbody id="request-table-body"></tbody>
+    </table>
+  </div>
+</section>
 {% endblock %}
 {% block scripts %}
 <script src="/static/js/dashboard.js"></script>

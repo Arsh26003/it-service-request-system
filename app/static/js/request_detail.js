@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const loading = document.querySelector("#detail-loading");
   const content = document.querySelector("#detail-content");
   const feedback = document.querySelector("#detail-feedback");
+  const statusMessage = document.querySelector("#detail-status-message");
   const actionsCard = document.querySelector("#actions-card");
   const assignmentAction = document.querySelector("#assignment-action");
   const lifecycleActions = document.querySelector("#lifecycle-actions");
@@ -21,6 +22,30 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function badgeClass(prefix, value) {
     return `badge ${prefix}-${value.toLowerCase().replaceAll(" ", "-")}`;
+  }
+
+  function renderProgress(state) {
+    const steps = [
+      document.querySelector("#progress-submitted"),
+      document.querySelector("#progress-working"),
+      document.querySelector("#progress-resolved"),
+      document.querySelector("#progress-closed"),
+    ];
+    const currentIndex = state === "New" ? 0
+      : state === "In Progress" || state === "On Hold" ? 1
+        : state === "Resolved" ? 2 : 3;
+
+    steps.forEach((step, index) => {
+      step.classList.toggle("is-complete", index < currentIndex);
+      step.classList.toggle("is-current", index === currentIndex);
+      if (index === currentIndex) step.setAttribute("aria-current", "step");
+      else step.removeAttribute("aria-current");
+    });
+
+    const current = document.querySelector("#status-current");
+    current.textContent = state;
+    current.className = badgeClass("state-badge", state);
+    document.querySelector("#status-hold-note").classList.toggle("d-none", state !== "On Hold");
   }
 
   function clearTransition() {
@@ -48,29 +73,36 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function clearNoteError() {
     noteField.classList.remove("is-invalid");
+    noteField.removeAttribute("aria-invalid");
     noteError.textContent = "";
     noteError.classList.remove("d-block");
   }
 
   function showNoteError(message) {
     noteField.classList.add("is-invalid");
+    noteField.setAttribute("aria-invalid", "true");
     noteError.textContent = message;
     noteError.classList.add("d-block");
+    noteField.focus();
   }
 
   function clearCloseError() {
     closeConfirmation.classList.remove("is-invalid");
+    closeConfirmation.removeAttribute("aria-invalid");
     closeError.textContent = "";
     closeError.classList.remove("d-block");
   }
 
   function showCloseError(message) {
     closeConfirmation.classList.add("is-invalid");
+    closeConfirmation.setAttribute("aria-invalid", "true");
     closeError.textContent = message;
     closeError.classList.add("d-block");
+    closeConfirmation.focus();
   }
 
   function openTransition(targetState, label, noteRequired, noteLabelText) {
+    statusMessage.textContent = "";
     pendingTransition = { targetState, label, noteRequired };
     transitionForm.className = "mt-3";
     clearNoteError();
@@ -119,17 +151,30 @@ document.addEventListener("DOMContentLoaded", async () => {
       button.textContent = "Assign to me";
       button.addEventListener("click", async () => {
         button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        button.textContent = "Assigning...";
         try {
           await CampusAPI.jsonMutation(`/api/requests/${requestId}/assign`, "PATCH");
           feedback.className = "alert d-none";
+          statusMessage.textContent = "Request assigned to you.";
           await loadDetail();
         } catch (error) {
           CampusAPI.showFeedback(feedback, error.messages || ["Unable to assign this request."]);
+          button.disabled = false;
+          button.textContent = "Assign to me";
+        } finally {
+          button.removeAttribute("aria-busy");
         }
       });
       assignmentAction.appendChild(button);
       assignmentAction.className = "mb-3";
       hasActions = true;
+    } else if (user.role === "Agent" && request.assigned_agent) {
+      const assigned = document.createElement("p");
+      assigned.className = "text-secondary mb-0";
+      assigned.textContent = `Assigned to ${request.assigned_agent.name}.`;
+      assignmentAction.appendChild(assigned);
+      assignmentAction.className = "mb-3";
     }
 
     if (user.role === "Agent") {
@@ -166,16 +211,26 @@ document.addEventListener("DOMContentLoaded", async () => {
         const item = document.createElement("li");
         item.className = "timeline-item";
         const title = document.createElement("div");
-        title.className = "fw-semibold";
-        title.textContent = `${entry.previous_state} → ${entry.new_state}`;
+        title.className = "timeline-title d-flex align-items-center gap-2 flex-wrap";
+        const previousState = document.createElement("span");
+        previousState.className = badgeClass("state-badge", entry.previous_state);
+        previousState.textContent = entry.previous_state;
+        const arrow = document.createElement("span");
+        arrow.className = "timeline-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "→";
+        const newState = document.createElement("span");
+        newState.className = badgeClass("state-badge", entry.new_state);
+        newState.textContent = entry.new_state;
+        title.append(previousState, arrow, newState);
         const meta = document.createElement("div");
-        meta.className = "text-secondary small";
+        meta.className = "timeline-meta";
         meta.textContent = `${entry.changed_by?.name || "Unknown"} · ${CampusAPI.formatTimestamp(entry.created_at)}`;
         item.appendChild(title);
         item.appendChild(meta);
         if (entry.note) {
           const note = document.createElement("p");
-          note.className = "mb-0 mt-2";
+          note.className = "timeline-note";
           note.textContent = entry.note;
           item.appendChild(note);
         }
@@ -201,6 +256,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       document.querySelector("#detail-agent").textContent = request.assigned_agent?.name || "Unassigned";
       document.querySelector("#detail-created").textContent = CampusAPI.formatTimestamp(request.created_at);
       document.querySelector("#detail-updated").textContent = CampusAPI.formatTimestamp(request.updated_at);
+      document.querySelector("#status-updated").textContent = `Updated ${CampusAPI.formatTimestamp(request.updated_at)}`;
+      renderProgress(request.state);
 
       const stateBadge = document.querySelector("#detail-state");
       stateBadge.textContent = request.state;
@@ -252,11 +309,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     transitionSubmit.disabled = true;
+    transitionSubmit.setAttribute("aria-busy", "true");
     try {
       const body = { state: pendingTransition.targetState };
       if (!noteField.disabled && noteField.value.trim()) body.note = noteField.value.trim();
       await CampusAPI.jsonMutation(`/api/requests/${requestId}/state`, "PATCH", body);
       feedback.className = "alert d-none";
+      statusMessage.textContent = `Request status updated to ${pendingTransition.targetState}.`;
       await loadDetail();
     } catch (error) {
       const messages = error.messages || ["Unable to update the request state."];
@@ -275,6 +334,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       CampusAPI.showFeedback(feedback, messages);
     } finally {
       transitionSubmit.disabled = false;
+      transitionSubmit.removeAttribute("aria-busy");
     }
   });
 

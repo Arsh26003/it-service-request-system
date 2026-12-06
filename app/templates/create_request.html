@@ -1,52 +1,101 @@
 {% extends "base.html" %}
 {% block title %}New request | Campus IT Service Desk{% endblock %}
 {% block content %}
-<div class="page-heading mb-4">
-  <a href="/dashboard" class="text-decoration-none">&larr; Back to dashboard</a>
-  <h1 class="h2 mt-2 mb-0">Create a service request</h1>
-</div>
-<div class="card form-card">
-  <div class="card-body p-4">
-    <div id="create-feedback" class="alert d-none" role="alert" aria-live="polite"></div>
-    <div id="create-success" class="alert alert-success d-none" role="status" aria-live="polite"></div>
-    <form id="create-request-form" novalidate>
-      <div class="mb-3">
-        <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
-        <input id="title" name="title" class="form-control" maxlength="200" required>
-        <div class="form-text"><span id="title-count">0</span>/200 characters</div>
-      </div>
-      <div class="mb-3">
-        <label for="description" class="form-label">Description <span class="text-danger">*</span></label>
-        <textarea id="description" name="description" class="form-control" rows="7" maxlength="5000" required></textarea>
-        <div class="form-text"><span id="description-count">0</span>/5000 characters</div>
-      </div>
-      <div class="row g-3 mb-4">
-        <div class="col-md-6">
-          <label for="category" class="form-label">Category <span class="text-danger">*</span></label>
-          <select id="category" name="category" class="form-select" required>
-            <option value="">Select a category</option>
-            <option value="Hardware">Hardware</option>
-            <option value="Software">Software</option>
-            <option value="Account &amp; Access">Account &amp; Access</option>
-            <option value="Network">Network</option>
-            <option value="Other">Other</option>
-          </select>
+<div class="form-page">
+  <div class="page-header compact-page-header">
+    <div>
+      <a href="/dashboard" class="back-link"><span aria-hidden="true">←</span> Back to requests</a>
+      <p class="eyebrow mb-2 mt-3">New service request</p>
+      <h1>Create a request</h1>
+      <p class="page-description mb-0">Tell us what is happening and we’ll make sure your request gets to the right team.</p>
+    </div>
+  </div>
+
+  <div class="request-form-layout">
+    <section class="form-panel" aria-labelledby="request-form-heading">
+      <div class="form-panel-heading">
+        <div>
+          <h2 id="request-form-heading">Request details</h2>
+          <p>Fields marked <span class="required-marker">*</span> are required.</p>
         </div>
-        <div class="col-md-6">
-          <label for="priority" class="form-label">Priority <span class="text-danger">*</span></label>
-          <select id="priority" name="priority" class="form-select" required>
-            <option value="">Select a priority</option>
-            <option value="Low">Low</option>
-            <option value="Medium">Medium</option>
-            <option value="High">High</option>
-          </select>
+        <span class="form-step">01 <span>of</span> 01</span>
+      </div>
+      <div id="create-feedback" class="alert d-none" role="alert" aria-live="assertive"></div>
+      <div id="create-success" class="alert alert-success d-none" role="status" aria-live="polite"></div>
+      <form id="create-request-form" novalidate>
+        <div class="field-group">
+          <label for="title" class="form-label">What do you need help with? <span class="required-marker">*</span></label>
+          <input id="title" name="title" class="form-control" maxlength="200" required aria-describedby="title-help title-counter title-error">
+          <div class="field-support">
+            <span id="title-help">Use a short, specific title.</span>
+            <span id="title-counter"><span id="title-count">0</span>/200 characters</span>
+          </div>
+          <div id="title-error" class="invalid-feedback" role="alert"></div>
         </div>
+        <div class="field-group">
+          <label for="description" class="form-label">Describe the issue <span class="required-marker">*</span></label>
+          <textarea id="description" name="description" class="form-control" rows="7" maxlength="5000" required aria-describedby="description-help description-counter description-error"></textarea>
+          <div class="field-support">
+            <span id="description-help">Include what you were trying to do, what happened, and any steps you have already tried.</span>
+            <span id="description-counter"><span id="description-count">0</span>/5,000 characters</span>
+          </div>
+          <div id="description-error" class="invalid-feedback" role="alert"></div>
+        </div>
+        <div class="form-fields-row">
+          <div class="field-group">
+            <label for="category" class="form-label">Category <span class="required-marker">*</span></label>
+            <select id="category" name="category" class="form-select" required aria-describedby="category-help category-error">
+              <option value="">Select a category</option>
+              <option value="Hardware">Hardware</option>
+              <option value="Software">Software</option>
+              <option value="Account &amp; Access">Account &amp; Access</option>
+              <option value="Network">Network</option>
+              <option value="Other">Other</option>
+            </select>
+            <div class="field-support"><span id="category-help">Choose the area that best fits your issue.</span></div>
+            <div id="category-error" class="invalid-feedback" role="alert"></div>
+          </div>
+          <div class="field-group">
+            <label for="priority" class="form-label">Priority <span class="required-marker">*</span></label>
+            <select id="priority" name="priority" class="form-select" required aria-describedby="priority-help priority-error">
+              <option value="">Select a priority</option>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+            <div id="priority-help" class="field-support priority-guidance">
+              <span><strong>Low</strong> — minor impact</span>
+              <span><strong>Medium</strong> — work is affected</span>
+              <span><strong>High</strong> — urgent or major impact</span>
+            </div>
+            <div id="priority-error" class="invalid-feedback" role="alert"></div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button id="create-submit" type="submit" class="btn btn-primary">
+            <span class="create-button-label" aria-live="polite" aria-atomic="true">Submit request</span>
+            <span class="button-spinner spinner-border spinner-border-sm ms-2 d-none" aria-hidden="true"></span>
+          </button>
+          <a href="/dashboard" class="btn btn-outline-secondary">Cancel</a>
+          <span class="form-action-note">You can review your request after submitting.</span>
+        </div>
+      </form>
+    </section>
+    <aside class="form-aside" aria-label="Request form information">
+      <div class="aside-card">
+        <span class="aside-icon" aria-hidden="true">i</span>
+        <h2>Helpful details get faster answers</h2>
+        <p>Share the exact error message, device or application name, and when the issue started. Please do not include passwords or sensitive personal information.</p>
       </div>
-      <div class="d-flex gap-2">
-        <button id="create-submit" type="submit" class="btn btn-primary">Submit request</button>
-        <a href="/dashboard" class="btn btn-outline-secondary">Cancel</a>
+      <div class="aside-card subdued-aside">
+        <h2>What happens next?</h2>
+        <ol class="next-steps">
+          <li><span>1</span><div><strong>Request received</strong><small>Your request appears in your list.</small></div></li>
+          <li><span>2</span><div><strong>IT reviews the details</strong><small>Progress is recorded on the request.</small></div></li>
+          <li><span>3</span><div><strong>Follow the outcome</strong><small>Check the request history for updates.</small></div></li>
+        </ol>
       </div>
-    </form>
+    </aside>
   </div>
 </div>
 {% endblock %}
