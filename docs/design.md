@@ -1,8 +1,8 @@
 # Campus IT Service Request Tracker — Technical Design
 
-**Version:** 0.3  
+**Version:** 0.4  
 **Last updated:** December 5, 2026  
-**Status:** Backend implemented; frontend and automated testing pending
+**Status:** Backend and frontend implemented; 12 automated tests passed; final repository review pending
 
 ## 1. Project Overview
 
@@ -38,9 +38,9 @@ Real single sign-on, external integrations and production deployment are outside
 | Starlette SessionMiddleware | Session management |
 | Argon2 | Password hashing |
 | Uvicorn | ASGI application server |
-| Jinja2, HTML, CSS and Bootstrap | Planned frontend |
-| JavaScript | Planned frontend interactions |
-| Pytest and HTTPX | Planned automated testing |
+| Jinja2, HTML, CSS and Bootstrap | Web interface and styling |
+| JavaScript | Frontend interactions, API calls and validation feedback |
+| Pytest and HTTPX | Automated API integration testing |
 | Git and GitHub | Version control |
 
 ## 3. System Architecture
@@ -70,7 +70,7 @@ SQLite Database
 
 **Presentation layer**
 
-Provides login, request listing, request creation and request detail interfaces. Frontend implementation is pending.
+Provides login, request listing, request creation and request detail interfaces using server-rendered templates and JavaScript interactions with the REST API. The browser presents role-appropriate controls while the backend remains responsible for authorization and business rules.
 
 **API layer**
 
@@ -107,6 +107,8 @@ it-service-request-system/
 │   │   ├── __init__.py
 │   │   ├── auth.py
 │   │   └── requests.py
+│   ├── templates/
+│   ├── static/
 │   └── services/
 │       ├── __init__.py
 │       ├── auth.py
@@ -114,6 +116,11 @@ it-service-request-system/
 │       ├── permissions.py
 │       └── requests.py
 ├── migrations/
+├── tests/
+│   ├── __init__.py
+│   ├── conftest.py
+│   ├── test_auth.py
+│   └── test_requests.py
 ├── docs/
 │   ├── design.md
 │   └── requirements.md
@@ -123,7 +130,7 @@ it-service-request-system/
 └── .gitignore
 ```
 
-Frontend templates, static assets, automated tests and README documentation will be added during subsequent implementation stages.
+The tree summarizes the principal components rather than listing every frontend asset or router. README documentation and final repository verification are part of the remaining submission preparation.
 
 ## 5. Database Design
 
@@ -254,7 +261,7 @@ Lifecycle rules are centralized in `app/services/lifecycle.py`.
 
 A dictionary defines allowed state transitions and associated roles. A separate dictionary defines transitions requiring mandatory notes.
 
-The planned frontend will explicitly communicate the confirmation associated with closing a resolved request.
+The frontend requires explicit confirmation before submitting a closure action and displays a validation message when confirmation is missing. The backend independently enforces permitted roles and state transitions.
 
 ## 8. Assignment Logic
 
@@ -387,24 +394,40 @@ Database transaction failures trigger rollback where applicable.
 
 A centralized SQLAlchemy exception handler returns a generic HTTP 500 JSON response and logs the exception type without exposing database exception details to the client.
 
-The latest query optimization and exception-handler changes require regression verification.
+The subsequent 12-test API integration suite passed. It provides regression evidence for the covered workflows, but does not specifically measure query counts or simulate database failures.
 
 ## 13. Frontend Design
 
-**Status: Planned**
+**Status: Implemented; manual workflow verification performed**
 
-The frontend will provide four primary pages:
+### Pages and Responsibilities
 
-1. Login.
-2. Request dashboard.
-3. Create request.
-4. Request details.
+| Page | Responsibilities |
+|---|---|
+| Login | Email and password authentication, validation feedback and session establishment |
+| Dashboard | Authorized request list, summary counts, search and priority filtering; state filtering for agents |
+| Create request | Requester-only submission of title, description, category and priority, with validation feedback |
+| Request details | Request metadata, assignment, permitted lifecycle actions, transition notes and state history |
 
-The interface will include role-appropriate controls, clear validation feedback, assignment actions, lifecycle transitions, mandatory notes and request history.
+### Integration and Interaction
 
-Optional usability enhancements include dashboard summary cards, status badges and responsive layouts.
+- Jinja2 templates, HTML, CSS and Bootstrap provide the interface; JavaScript handles interactive operations and API integration.
+- Session cookies maintain authenticated browser requests. CSRF tokens are included in state-changing submissions using the existing backend contract.
+- The interface displays available actions according to the current role and request state. Backend authorization and lifecycle validation remain authoritative.
+- Successful mutations refresh the displayed request state, assignment and history.
+- Missing mandatory notes and missing closure confirmation produce visible validation messages.
+- Unauthorized and nonexistent requests display user-friendly messages without displaying protected request data.
 
-The frontend will reuse existing backend functionality rather than duplicate business logic.
+### Usability Enhancements
+
+- Dashboard summary cards show counts by lifecycle state within the authorized request scope.
+- Search by request number or title and priority filtering supplement agent state filtering.
+- State and priority badges distinguish request status and urgency.
+- A chronological history timeline displays previous and new states, actor names, timestamps and notes.
+- Request and history timestamps are displayed with Eastern time labels.
+- A character counter communicates the 2,000-character transition-note limit.
+
+The frontend reuses existing backend functionality rather than replacing server-side business rules. Responsive behavior and accessibility beyond the demonstrated desktop workflows have not been independently audited.
 
 ## 14. Testing Strategy
 
@@ -428,19 +451,50 @@ Successful manual testing has been reported for:
 - Nested user display names.
 - Search and priority filtering.
 
+### Frontend Integration Verification
+
+Manual browser testing on December 5 demonstrated agent assignment, start work, hold, resume, resolution and closure; requester reopening and closure confirmation; history updates with both requester and agent identities; and dashboard state updates. Missing hold and resolution notes initially lacked visible feedback; the feedback was corrected and the developer confirmed that messages appeared.
+
+Direct navigation to another requester's request and its API/history endpoints returned access-denied messages. A nonexistent request displayed a not-found message. After logout, the request API returned a not-authenticated message. These checks supplement the earlier backend testing.
+
 ### Automated Testing
 
-Automated testing is pending.
+**Result: 12 passed, 0 failed, 1 warning in 2.94 seconds (December 5, 2026).**
 
-The minimum required tests are:
+Run from the repository root with the virtual environment activated:
 
-- A valid state transition succeeds.
-- An invalid state transition is rejected.
-- A requester cannot view another requester's request.
+```powershell
+python -m pytest -v
+```
 
-Additional tests will cover authentication, CSRF, input validation, assignment, history and authorization.
+| Scenario | Expected behavior | Result |
+|---|---|---|
+| Valid login | Authentication succeeds | Passed |
+| Invalid credentials | HTTP 401 | Passed |
+| Unauthenticated request access | HTTP 401 | Passed |
+| Agent starts a new request | Valid transition and automatic assignment | Passed |
+| Agent attempts New to Resolved | Invalid transition rejected | Passed |
+| Requester views another requester's request | Access denied | Passed |
+| Valid request creation | HTTP 201 | Passed |
+| Invalid request creation | HTTP 422 | Passed |
+| Resolution without notes | HTTP 400 | Passed |
+| Hold without reason | HTTP 400 | Passed |
+| Mutation without valid CSRF token | HTTP 403 | Passed |
+| Successful state transition | Complete history record created | Passed |
 
-Tests will use an isolated database to avoid modifying application demo data.
+All three mandatory automated testing scenarios are covered.
+
+### Test Architecture
+
+- `tests/conftest.py` defines shared fixtures and authentication helpers.
+- `tests/test_auth.py` covers authentication and unauthenticated access.
+- `tests/test_requests.py` covers request operations, lifecycle rules, record-level authorization, CSRF and history.
+- Each test uses a temporary SQLite database with foreign keys enabled and fictional test records.
+- The FastAPI database dependency is overridden to use the isolated test database. Dependency overrides are cleared and the test engine disposed during cleanup.
+- FastAPI TestClient exercises the real login flow, retains session cookies and retrieves the rotated CSRF token after login. JSON mutations include the CSRF header.
+- The test setup is designed not to modify the development database. It creates tables from ORM metadata rather than testing the Alembic migration sequence.
+
+The local run emitted one Starlette/HTTPX integration deprecation warning. It did not prevent the tests from passing. Dependency migration is deferred to avoid unnecessary changes before submission. The suite covers API integration, not automated browser testing, concurrent updates or every possible failure path.
 
 ## 15. Assumptions and Design Decisions
 
@@ -454,7 +508,7 @@ Tests will use an isolated database to avoid modifying application demo data.
 - Search and priority filtering are available within each user's authorized scope.
 - FastAPI's default schema validation responses use HTTP 422.
 - Request numbers use a shortened UUID with a database uniqueness constraint.
-- Timestamps are generated in UTC.
+- Timestamps are generated in UTC and displayed in the interface with Eastern time labels.
 - The application is intended for local demonstration rather than production deployment.
 
 ## 16. Known Limitations and Future Improvements
@@ -473,13 +527,42 @@ Tests will use an isolated database to avoid modifying application demo data.
 
 ## 17. AI-Assisted Development
 
-ChatGPT has been used during requirements analysis, architectural planning, implementation guidance, code generation, debugging, code review and technical documentation.
+AI coding assistants were incorporated into the development process to support implementation, technical learning, troubleshooting and documentation.
 
-AI assistance included generation of substantial portions of the backend implementation. Generated code was integrated into the project and reviewed through code walkthroughs and manual execution.
+### Development Approach
 
-The developer has reviewed authentication, authorization, database design, dependency injection, validation, lifecycle rules, assignment and transaction management.
+The application was developed incrementally, beginning with requirements analysis and architectural planning, followed by database modelling, backend implementation, frontend integration and testing.
 
-Automated verification remains pending. The final README will document all AI tools used, their specific contributions and the verification or modifications performed.
+ChatGPT was used to discuss architectural alternatives, evaluate implementation approaches, generate substantial portions of the backend code and provide technical explanations. Development decisions were guided by the assignment requirements, with functionality integrated and tested incrementally rather than generating the entire application in a single step.
+
+### Developer Involvement
+
+The developer participated in architectural and implementation decisions, including:
+
+- Technology stack selection and application structure.
+- Database relationships and data modelling.
+- Authentication and role-based and record-level authorization.
+- REST API design and HTTP status handling.
+- Lifecycle transitions and business validation rules.
+- Assignment logic and transaction management.
+
+Generated code was reviewed through technical discussions, code walkthroughs, local execution and manual testing.
+
+### Frontend Development and Automated Testing
+
+GitHub Copilot assisted with frontend implementation, integration with existing backend functionality, validation feedback refinements and generation of automated integration tests.
+
+The developer manually exercised requester and agent workflows, identified missing validation feedback for mandatory hold and resolution notes, and verified the corrected behaviour.
+
+### Verification and Accountability
+
+The application was evaluated against the assignment requirements through manual workflow testing, REST API testing and automated integration testing.
+
+The complete Pytest suite was executed locally, with all 12 tests passing. These results provide evidence of the tested functionality but do not guarantee the absence of defects.
+
+AI assistance supported development efficiency and technical learning. Responsibility for implementation decisions, code integration, verification and the submitted application remains with the developer.
+
+The README provides a summary of the AI tools used, their contributions and the associated verification activities.
 
 ## 18. Revision History
 
@@ -488,3 +571,4 @@ Automated verification remains pending. The final README will document all AI to
 | 0.1 | December 3, 2026 | Initial requirements, architecture, database design and implementation plan |
 | 0.2 | December 4, 2026 | Authentication, authorization, REST endpoints, lifecycle, assignment and history |
 | 0.3 | December 5, 2026 | Consolidated design, nested user responses, search, priority filtering, query optimization, error handling and requirements review |
+| 0.4 | December 5, 2026 | Frontend integration, validation feedback, manual workflow and security verification, automated API tests and updated AI usage |
