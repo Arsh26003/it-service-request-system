@@ -1,14 +1,14 @@
 :root {
   color-scheme: light;
-  --navy-950: #101f33;
-  --navy-900: #162b45;
-  --navy-800: #243d5a;
+  --navy-950: #001b3d;
+  --navy-900: #002a5c;
+  --navy-800: #143d6b;
   --ink-900: #172b42;
   --ink-700: #3b5068;
   --ink-500: #566a80;
-  --blue-700: #245c91;
-  --blue-600: #2e6da4;
-  --blue-100: #eaf2f9;
+  --blue-700: #002a5c;
+  --blue-600: #005a9c;
+  --blue-100: #eaf1f8;
   --surface: #ffffff;
   --canvas: #f3f5f8;
   --line: #dce3eb;
@@ -20,7 +20,7 @@
   --amber-100: #fbf2df;
   --red-800: #8d343a;
   --red-100: #f8e9e9;
-  --shadow-soft: 0 2px 8px rgba(16, 31, 51, .045);
+  --shadow-soft: 0 2px 8px rgba(0, 42, 92, .045);
 }
 
 * {
@@ -68,7 +68,7 @@ a:hover {
 :focus-visible {
   outline: 3px solid #fff;
   outline-offset: 2px;
-  box-shadow: 0 0 0 5px #005a9c !important;
+  box-shadow: 0 0 0 5px #007fa3 !important;
 }
 
 .app-navbar {
@@ -115,17 +115,13 @@ a:hover {
 }
 
 .header-brand-mark {
-  width: 52px;
-  height: 52px;
-  flex-basis: 52px;
-  border-color: rgba(255, 255, 255, .3);
-  border-radius: .4rem;
-  background: rgba(255, 255, 255, .06);
-}
-
-.header-brand-mark svg {
-  width: 30px;
-  height: 30px;
+  width: 140px;
+  height: 70px;
+  flex-basis: 140px;
+  border: 0;
+  border-radius: .15rem;
+  background: #f0f0f0;
+  object-fit: contain;
 }
 
 .brand-copy {
@@ -908,7 +904,7 @@ main.container {
   border: 1px solid var(--line);
   border-radius: .45rem;
   background: #fff;
-  box-shadow: 0 14px 40px rgba(16, 31, 51, .09);
+  box-shadow: 0 14px 40px rgba(0, 42, 92, .09);
 }
 
 .login-intro {
@@ -1853,25 +1849,20 @@ main.container {
   }
 
   .brand-name {
-    font-size: 1.3rem;
+    font-size: 1.15rem;
     letter-spacing: -.02em;
     overflow-wrap: anywhere;
   }
 
   .brand-caption {
-    font-size: 1rem;
+    font-size: .8rem;
     overflow-wrap: anywhere;
   }
 
   .header-brand-mark {
-    width: 48px;
+    width: 96px;
     height: 48px;
-    flex-basis: 48px;
-  }
-
-  .header-brand-mark svg {
-    width: 28px;
-    height: 28px;
+    flex-basis: 96px;
   }
 
   .profile-toggle {
