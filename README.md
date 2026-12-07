@@ -527,19 +527,11 @@ These improvements are outside the current assignment scope.
 
 ## 15. AI Usage
 
-I used ChatGPT and GitHub Copilot as engineering tools throughout the project. Both assisted with code generation; I analyzed the assignment requirements, made the architecture and scope decisions, directed implementation, evaluated usability, manually tested workflows and requested iterative refinements based on test results and user feedback.
+I used ChatGPT and GitHub Copilot as engineering tools throughout the project, including for code generation, technical exploration, debugging, testing and documentation.
 
-### Contributions
+I analyzed the assignment requirements, made architectural and scope decisions, directed implementation, reviewed and integrated AI-generated code, evaluated usability and verified application behavior through automated and manual testing.
 
-- I used ChatGPT to explore requirements and architecture, and to assist with backend implementation and code generation, including the Smart Request Assistant's TF-IDF category workflow and impact-based priority rules.
-- I used GitHub Copilot to assist with frontend implementation and code generation, API integration, visual refinements, validation feedback, debugging and regression-test generation.
-- I used both tools for technical explanations, learning support and documentation. Their contributions overlapped during debugging, test design and iterative feature refinement.
-
-### Engineering Decisions and Verification
-
-I chose a layered FastAPI application and kept the assistant local, optional and non-persistent. I set the feature's boundaries, reviewed generated suggestions while integrating them, and used automated tests and manual API/browser checks to evaluate behavior. User-acceptance feedback led to corrections in lifecycle validation feedback, the assistant workflow and priority guidance.
-
-The latest automated run on December 7, 2026 completed with **39 passed and one existing deprecation warning in 5.15s**; `python -m pip check` found no broken requirements. JavaScript syntax, template rendering and documentation formatting checks also passed. Manual accessibility evaluation was limited to visual inspection and interaction feedback; full keyboard, screen-reader, zoom/reflow and formal WCAG/AODA assessment remain outstanding.
+For a detailed breakdown of AI-assisted development, verification activities and known limitations, see [Section 17 of docs/design.md](docs/design.md#17-ai-assisted-development-and-verification).
 
 ## 16. Project Scope
 

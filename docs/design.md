@@ -1,7 +1,7 @@
 # Campus IT Service Request Tracker — Technical Design
 
-**Version:** 0.6
-**Last updated:** December 6, 2026
+**Version:** 1.0
+**Last updated:** December 7, 2026
 **Status:** Mandatory application requirements and optional Smart Request Assistant implemented; 39 automated tests passed; production and accessibility limitations remain
 
 ## 1. Project Overview
@@ -445,6 +445,7 @@ The final 39-test suite provides regression evidence for covered workflows, but 
 - Typography, spacing and visual hierarchy were refined across the interface; tables use page-level scrolling and responsive horizontal scrolling where needed.
 - Search by request number or title and priority filtering supplement agent state filtering.
 - State and priority badges distinguish request status and urgency.
+- The request-detail Actions card has consistent 20px internal padding, spacing between content and controls, and aligned assignment/lifecycle buttons that wrap on narrow screens.
 - A chronological history timeline displays previous and new states, actor names, timestamps and notes.
 - Request and history timestamps are displayed with Eastern time labels.
 - A character counter communicates the 2,000-character transition-note limit.
@@ -485,13 +486,15 @@ I manually checked the REST API for:
 
 I visually inspected the login page at desktop size and manually exercised requester and agent browser workflows, including request creation, request details, lifecycle actions and history. User-acceptance testing exposed missing visible messages for mandatory hold/resolution notes and assistant recommendations; I corrected the feedback and retested the affected interactions. Later testing identified the campus Wi-Fi/coursework priority case and requested clearer assistant presentation, leading to targeted implementation changes and regression tests.
 
+I manually verified invalid request creation in the browser: required fields were validated and an incomplete request could not be submitted. This browser verification is distinct from the automated API test for invalid request creation.
+
 I also checked direct navigation to another requester's request and API/history endpoints, not-found behavior, logout, and requester/agent lifecycle workflows. These were manual checks rather than browser automation. Full responsive, keyboard-only, screen-reader and zoom/reflow checks remain outstanding.
 
 I manually verified a Smart Request Assistant case titled “Campus account access is unavailable,” describing several students unable to access their campus accounts. It recommended **Account & Access** and **High** because multiple students were affected.
 
 ### Automated Testing
 
-**Final result: 39 passed, 0 failed, 1 warning in 6.02 seconds (December 5, 2026).**
+**Final result: 39 passed, 0 failed, 1 existing warning in 5.15 seconds (December 7, 2026).**
 
 Run from the repository root with the virtual environment activated:
 
@@ -573,13 +576,15 @@ All three mandatory automated testing scenarios are covered.
 
 ## 17. AI-Assisted Development and Verification
 
-I used ChatGPT and GitHub Copilot as engineering tools throughout the project. Both assisted with code generation; I analyzed the assignment requirements, made the architecture and scope decisions, directed implementation, evaluated usability, manually tested workflows and requested iterative refinements based on test results and user feedback.
+I used ChatGPT and GitHub Copilot as engineering tools throughout the project. Both assisted with code generation. I analyzed the assignment requirements, made architectural and scope decisions, directed implementation, evaluated usability, manually tested workflows and requested iterative refinements based on test results and user feedback.
 
-I used ChatGPT to explore requirements and architecture, and to assist with backend implementation and code generation, including the Smart Request Assistant's TF-IDF category workflow and impact-based priority rules. I used GitHub Copilot to assist with frontend implementation and code generation, API integration, visual refinements, validation feedback, debugging and regression-test generation. I used both tools for technical explanations, learning support and documentation; their contributions overlapped during debugging, test design and iterative feature refinement.
+I used ChatGPT to explore requirements and architecture and assist with backend implementation, including the Smart Request Assistant's TF-IDF category classification workflow and impact-based priority rules. I used GitHub Copilot to assist with frontend implementation, API integration, visual refinements, validation feedback, debugging and regression-test generation. Both tools also supported technical explanations, learning and documentation, with overlapping contributions during debugging, test design and iterative feature refinement.
 
-I chose a layered FastAPI application and kept the assistant local, optional and non-persistent. I set the feature's boundaries, integrated generated suggestions and verified behavior through automated tests and manual API/browser checks. User-acceptance feedback led to corrections in lifecycle validation feedback, the assistant workflow and priority guidance.
+I selected a layered FastAPI architecture and intentionally kept the Smart Request Assistant local, optional and non-persistent. I defined the feature's boundaries, reviewed and integrated AI-generated code, and verified application behavior through automated tests and manual API and browser checks. Manual testing and user feedback led to refinements in lifecycle validation feedback, the assistant workflow and priority guidance.
 
-The final automated run completed with **39 passed and one existing deprecation warning**; `python -m pip check` found no broken requirements. JavaScript syntax, template rendering and documentation formatting checks also passed. Manual accessibility evaluation was limited to visual inspection and interaction feedback; full keyboard, screen-reader, zoom/reflow and formal WCAG/AODA assessment remain outstanding.
+The latest automated test run on December 7, 2026, completed with **39 tests passed and one existing deprecation warning in 5.15 seconds**. Running `python -m pip check` identified no broken dependencies. JavaScript syntax, template rendering and documentation formatting checks also passed.
+
+Manual accessibility evaluation was limited to visual inspection and interaction feedback. Comprehensive keyboard navigation, screen-reader compatibility, zoom and reflow testing, and formal WCAG/AODA compliance assessment remain outstanding.
 
 ## 18. Revision History
 
@@ -591,3 +596,4 @@ The final automated run completed with **39 passed and one existing deprecation 
 | 0.4 | December 5, 2026 | Frontend integration, validation feedback, manual workflow and security verification, automated API tests and updated AI usage |
 | 0.5 | December 5, 2026 | Smart Request Assistant architecture, frontend refinements, final test results, accessibility limitations and requirements traceability |
 | 0.6 | December 6, 2026 | Editorial consistency review; clarified optional assistant endpoint database authentication and non-persistence, and recorded the manually verified account-access scenario |
+| 1.0 | December 7, 2026 | Final UI refinements, browser validation verification, updated regression test results and documentation finalization |

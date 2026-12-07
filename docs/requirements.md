@@ -1,7 +1,7 @@
 # Requirements Traceability Matrix
 
 **Project:** Campus IT Service Request Tracker
-**Last updated:** December 6, 2026
+**Last updated:** December 7, 2026
 **Source:** UTSC Application Developer — Technical Assignment & Presentation, pages 1–4
 
 ## 1. Status Definitions
@@ -18,14 +18,14 @@ Manual verification does not replace automated testing. The ten requirements bel
 | ID | Requirement | Implementation Evidence | Status |
 |---|---|---|---|
 | R01 | Sign-in and roles | Authentication router, security service, User model, seed script and documented demo accounts | Implemented; authentication tests passed |
-| R02 | Submit a request | Creation schema, POST endpoint, request service and requester form | Implemented; creation tests passed; browser retest of invalid creation input remains pending |
+| R02 | Submit a request | Creation schema, POST endpoint, request service and requester form | Implemented; creation tests passed; invalid input manually retested in browser |
 | R03 | View requests | List/detail endpoints, authorization, filtering and nested user summaries | Implemented; record-isolation test passed; requester/agent workflows manually exercised |
 | R04 | Work a request | Assignment and state-update endpoints with agent controls | Implemented; assignment/lifecycle tests passed; agent workflows manually exercised |
 | R05 | Lifecycle rules | Centralized lifecycle validation and frontend validation feedback | Implemented; lifecycle regressions passed; manual feedback informed validation refinements |
 | R06 | History | RequestHistory model, transactional state updates and history endpoint | Implemented; history persistence test passed; history view manually exercised |
 | R07 | REST API | JSON endpoints, generated OpenAPI documentation and README endpoint reference | Implemented; API/security tests passed |
 | R08 | Database | SQLite, SQLAlchemy, Alembic migrations, constraints and seed script | Implemented; tests use an isolated temporary database; clean-clone setup remains unverified |
-| R09 | Automated tests | Pytest and TestClient suite in `tests/` | 39 passed, 1 existing deprecation warning; all mandatory scenarios covered |
+| R09 | Automated tests | Pytest and TestClient suite in `tests/` | 39 passed, 1 existing deprecation warning in 5.15s on December 7, 2026; all mandatory scenarios covered |
 | R10 | README | Setup, architecture, API, test, AI-use and scope documentation | Updated; content review complete |
 
 ## 3. Detailed Acceptance Criteria
@@ -49,7 +49,7 @@ Manual verification does not replace automated testing. The ten requirements bel
 - [x] Invalid input rejected.
 - [x] Request creation interface.
 - [x] Validation feedback implemented; lifecycle and closure messages manually verified.
-- [ ] Final retest of invalid creation input in browser.
+- [x] Invalid creation input manually retested in browser; required fields validated and incomplete submission prevented.
 - [x] Successful submission feedback.
 
 ### R03 — View Requests
@@ -138,6 +138,8 @@ Additional automated coverage (passed unless noted):
 - Search combined with record-level authorization: not automated.
 - Repeated self-assignment: manually verified; not automated.
 
+Latest full run: **39 passed, 1 existing deprecation warning in 5.15s (December 7, 2026)**. `python -m pip check` found no broken requirements.
+
 ### R10 — README
 
 - [x] Project overview.
@@ -187,10 +189,10 @@ Additional automated coverage (passed unless noted):
 | E08 | Centralized database error handling | Implemented; failure-path testing pending |
 | E09 | Application health endpoint | Implemented |
 | E10 | Dashboard summary cards and visual status indicators | Implemented; manually observed |
-| E11 | Modernized two-tier navigation, shared branding and refined visual hierarchy | Implemented; refined through user-acceptance testing |
+| E11 | Modernized two-tier navigation, shared branding, refined visual hierarchy and request-detail Actions card spacing/layout | Implemented; refined through user-acceptance testing; rendered layout checked across roles, assignment states and lifecycle states |
 | E12 | Role-specific requester and agent dashboard summaries | Implemented; requester/agent visibility remains authorization-scoped |
 | E13 | Accessibility-oriented labels, focus, live feedback and responsive styling | Implemented; no formal WCAG/AODA audit or complete manual accessibility review |
-| E14 | Optional Smart Request Assistant with TF-IDF category guidance and impact-based priority rules | Implemented; 39-test suite passed; not production-validated |
+| E14 | Optional Smart Request Assistant with TF-IDF category guidance and impact-based priority rules | Implemented; verified by the 39-test suite on December 7, 2026; not production-validated |
 
 ## 6. Repository Compliance
 
@@ -203,14 +205,14 @@ Additional automated coverage (passed unless noted):
 - [ ] Record final repository security check results.
 - [ ] Verify no accidentally committed secrets.
 - [ ] Verify clean installation from repository clone.
-- [ ] Confirm panel access if repository remains private.
+- [x] Repository is public; private-repository panel access configuration is not applicable.
 - [ ] Freeze repository following submission.
 
 ## 7. Presentation and Demo Requirements
 
-The checklist below refers to the final presentation rehearsal, not development testing.
+The eight-slide presentation is prepared and finalized. Remaining checklist items cover the final presentation rehearsal and demo readiness.
 
-- [ ] Prepare approximately 5–8 slides.
+- [x] Prepare the eight-slide presentation.
 - [ ] Demonstrate requester sign-in.
 - [ ] Demonstrate request submission.
 - [ ] Demonstrate invalid input handling.
@@ -220,7 +222,7 @@ The checklist below refers to the final presentation rehearsal, not development 
 - [ ] Demonstrate record-level authorization.
 - [ ] Show request history.
 - [ ] Demonstrate at least one REST API call.
-- [ ] Run automated tests.
+- [x] Run automated tests (39 passed, 1 existing warning; December 7, 2026).
 - [ ] Rehearse presentation within 10 minutes.
 - [ ] Prepare backup screenshots or a recording of three minutes or less.
 - [ ] Verify Zoom screen sharing.
@@ -232,8 +234,8 @@ The checklist below refers to the final presentation rehearsal, not development 
 - [x] README complete.
 - [x] AI Usage disclosure updated with contribution and verification scope.
 - [ ] Repository security verified.
-- [ ] Repository access confirmed.
-- [ ] Presentation slides finalized.
+- [x] Repository access confirmed (public repository).
+- [x] Presentation slides finalized (eight slides).
 - [ ] Repository URL included in submission email.
 - [ ] Slides attached to submission email.
 - [ ] Submit before December 8, 2026, at 12:00 PM EST.
@@ -241,10 +243,10 @@ The checklist below refers to the final presentation rehearsal, not development 
 
 ## 9. Verification Notes
 
-This matrix is based on the assignment, source-code inspection and manual testing. The final automated run on December 5, 2026 returned **39 passed, 1 warning in 6.02s**; `python -m pip check` returned “No broken requirements found.” The warning is an existing Starlette/HTTPX `TestClient` deprecation. JavaScript syntax, Jinja template rendering, CSS structure and `git diff --check` also passed.
+This matrix is based on the assignment, source-code inspection and manual testing. The latest automated run on December 7, 2026 returned **39 passed, 1 warning in 5.15s**; `python -m pip check` returned “No broken requirements found.” The warning is an existing Starlette/HTTPX `TestClient` deprecation. JavaScript syntax, Jinja template rendering, CSS structure and `git diff --check` also passed.
 
-I manually tested REST API operations for authentication, CSRF, request creation and retrieval, authorization, lifecycle transitions and history, and used the browser to exercise requester and agent workflows. A desktop visual inspection of the login page was also performed. User-acceptance testing identified missing lifecycle feedback and Smart Request Assistant priority/UI issues; I corrected the feedback, priority rules and presentation, then added regression coverage. I also manually verified a multi-student campus-account scenario, which recommended **Account & Access** and **High**. A systematic keyboard, screen-reader, zoom/reflow and responsive-accessibility review and fresh-clone database setup remain pending.
+Automated API tests and manual browser checks are separate. I manually verified invalid request creation in the browser: required fields were validated and an incomplete request could not be submitted. I also manually tested REST API operations for authentication, CSRF, request creation and retrieval, authorization, lifecycle transitions and history, and used the browser to exercise requester and agent workflows. I visually checked the refined request-detail Actions card with assigned and unassigned requests and across the role/state render paths; narrow-screen layout remained usable. A desktop visual inspection of the login page was also performed. User-acceptance testing identified missing lifecycle feedback and Smart Request Assistant priority/UI issues; I corrected the feedback, priority rules and presentation, then added regression coverage. I also manually verified a multi-student campus-account scenario, which recommended **Account & Access** and **High**. A systematic keyboard, screen-reader, zoom/reflow and formal accessibility evaluation and fresh-clone database setup remain pending.
 
 The assistant is an optional enhancement, not an assignment requirement. It uses 60 fictional examples and simple priority phrase rules; no production-level accuracy, fairness or language-coverage validation has been performed. A manually edited category or priority remains protected even if cleared and automatic suggestions are re-enabled.
 
-The README and design documentation are now updated. Repository security review, secret scan, presentation rehearsal and external submission steps remain outside this documentation update.
+The README, design and requirements-traceability documentation are updated. Repository security review, secret scan, timed presentation rehearsal, backup demonstration preparation, Zoom screen-sharing verification and external submission steps remain outstanding.
