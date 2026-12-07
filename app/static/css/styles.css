@@ -1487,6 +1487,10 @@ main.container {
   padding: 1.15rem 1.25rem;
 }
 
+.action-card-body {
+  padding: 1.25rem;
+}
+
 .panel-heading {
   display: flex;
   align-items: flex-start;
@@ -1547,25 +1551,14 @@ main.container {
   overflow-wrap: anywhere;
 }
 
-.assignment-action {
-  margin-bottom: .85rem;
-  padding-bottom: .85rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.assignment-action p {
-  color: var(--green-700);
-  font-size: .875rem;
-  font-weight: 600;
-}
-
-.lifecycle-actions {
+.action-buttons {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: .5rem;
+  gap: .625rem;
 }
 
-.lifecycle-actions .btn {
+.action-buttons .btn {
   font-size: .875rem;
 }
 

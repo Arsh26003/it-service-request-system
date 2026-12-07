@@ -8,8 +8,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const feedback = document.querySelector("#detail-feedback");
   const statusMessage = document.querySelector("#detail-status-message");
   const actionsCard = document.querySelector("#actions-card");
-  const assignmentAction = document.querySelector("#assignment-action");
-  const lifecycleActions = document.querySelector("#lifecycle-actions");
+  const actionButtons = document.querySelector("#action-buttons");
   const transitionForm = document.querySelector("#transition-form");
   const noteField = document.querySelector("#transition-note");
   const noteLabel = document.querySelector("#transition-note-label");
@@ -121,33 +120,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     transitionSubmit.disabled = false;
   }
 
-  function addActionButton(label, targetState, noteRequired = false, noteLabelText = "Note") {
+  function addActionButton(label, targetState, noteRequired = false, noteLabelText = "Note", buttonStyle = "outline-primary") {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "btn btn-outline-primary";
+    button.className = `btn btn-${buttonStyle}`;
     button.textContent = label;
     button.addEventListener("click", () => openTransition(targetState, label, noteRequired, noteLabelText));
-    lifecycleActions.appendChild(button);
+    actionButtons.appendChild(button);
   }
 
   function renderActions(request) {
-    assignmentAction.replaceChildren();
-    lifecycleActions.replaceChildren();
-    assignmentAction.className = "mb-3 d-none";
+    actionButtons.replaceChildren();
     clearTransition();
 
-    let hasActions = false;
-    if (user.role === "Agent" && request.assigned_agent_id === user.id) {
-      const assigned = document.createElement("p");
-      assigned.className = "text-secondary mb-0";
-      assigned.textContent = "This request is assigned to you.";
-      assignmentAction.appendChild(assigned);
-      assignmentAction.className = "mb-3";
-    }
     if (user.role === "Agent" && request.assigned_agent_id === null && request.state !== "Closed") {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "btn btn-primary";
+      button.className = "btn btn-outline-primary";
       button.textContent = "Assign to me";
       button.addEventListener("click", async () => {
         button.disabled = true;
@@ -166,19 +155,11 @@ document.addEventListener("DOMContentLoaded", async () => {
           button.removeAttribute("aria-busy");
         }
       });
-      assignmentAction.appendChild(button);
-      assignmentAction.className = "mb-3";
-      hasActions = true;
-    } else if (user.role === "Agent" && request.assigned_agent) {
-      const assigned = document.createElement("p");
-      assigned.className = "text-secondary mb-0";
-      assigned.textContent = `Assigned to ${request.assigned_agent.name}.`;
-      assignmentAction.appendChild(assigned);
-      assignmentAction.className = "mb-3";
+      actionButtons.appendChild(button);
     }
 
     if (user.role === "Agent") {
-      if (request.state === "New") addActionButton("Start work", "In Progress");
+      if (request.state === "New") addActionButton("Start work", "In Progress", false, "Note", "primary");
       if (request.state === "In Progress") {
         addActionButton("Put on hold", "On Hold", true, "Hold reason");
         addActionButton("Resolve", "Resolved", true, "Resolution notes");
@@ -192,8 +173,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       addActionButton("Reopen request", "In Progress", true, "Reopen reason");
     }
 
-    if (lifecycleActions.children.length) hasActions = true;
-    actionsCard.className = hasActions ? "card mb-4" : "card mb-4 d-none";
+    actionsCard.classList.toggle("d-none", actionButtons.children.length === 0);
   }
 
   async function renderHistory() {

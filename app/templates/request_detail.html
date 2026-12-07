@@ -78,25 +78,26 @@
           </dl>
         </section>
 
-        <section id="actions-card" class="detail-panel action-panel d-none" aria-labelledby="actions-heading">
-          <div class="panel-heading"><h2 id="actions-heading">Actions</h2></div>
-          <div id="assignment-action" class="assignment-action d-none"></div>
-          <div id="lifecycle-actions" class="lifecycle-actions"></div>
-          <form id="transition-form" class="transition-form d-none" novalidate>
-            <label id="transition-note-label" for="transition-note" class="form-label"></label>
-            <textarea id="transition-note" class="form-control" rows="3" maxlength="2000" aria-describedby="transition-note-help transition-note-counter transition-note-error"></textarea>
-            <div class="field-support"><span id="transition-note-help">Keep notes clear and specific.</span><span id="transition-note-counter"><span id="transition-note-count">0</span>/2000 characters</span></div>
-            <div id="transition-note-error" class="invalid-feedback" role="alert" aria-live="assertive"></div>
-            <div id="close-confirmation-wrap" class="close-confirmation d-none">
-              <input id="close-confirmation" type="checkbox" class="form-check-input" aria-describedby="close-confirmation-error">
-              <label for="close-confirmation" class="form-check-label">I confirm that the reported issue has been resolved.</label>
-              <div id="close-confirmation-error" class="invalid-feedback d-block" role="alert" aria-live="assertive"></div>
-            </div>
-            <div class="transition-actions">
-              <button id="transition-submit" type="submit" class="btn btn-primary btn-sm">Confirm</button>
-              <button id="transition-cancel" type="button" class="btn btn-outline-secondary btn-sm">Cancel</button>
-            </div>
-          </form>
+        <section id="actions-card" class="card action-panel d-none" aria-labelledby="actions-heading">
+          <div class="action-card-body">
+            <div class="panel-heading"><h2 id="actions-heading">Actions</h2></div>
+            <div id="action-buttons" class="action-buttons"></div>
+            <form id="transition-form" class="transition-form d-none" novalidate>
+              <label id="transition-note-label" for="transition-note" class="form-label"></label>
+              <textarea id="transition-note" class="form-control" rows="3" maxlength="2000" aria-describedby="transition-note-help transition-note-counter transition-note-error"></textarea>
+              <div class="field-support"><span id="transition-note-help">Keep notes clear and specific.</span><span id="transition-note-counter"><span id="transition-note-count">0</span>/2000 characters</span></div>
+              <div id="transition-note-error" class="invalid-feedback" role="alert" aria-live="assertive"></div>
+              <div id="close-confirmation-wrap" class="close-confirmation d-none">
+                <input id="close-confirmation" type="checkbox" class="form-check-input" aria-describedby="close-confirmation-error">
+                <label for="close-confirmation" class="form-check-label">I confirm that the reported issue has been resolved.</label>
+                <div id="close-confirmation-error" class="invalid-feedback d-block" role="alert" aria-live="assertive"></div>
+              </div>
+              <div class="transition-actions">
+                <button id="transition-submit" type="submit" class="btn btn-primary btn-sm">Confirm</button>
+                <button id="transition-cancel" type="button" class="btn btn-outline-secondary btn-sm">Cancel</button>
+              </div>
+            </form>
+          </div>
         </section>
       </aside>
     </div>
@@ -105,5 +106,5 @@
 <script id="detail-request-id" type="application/json">{{ request_id }}</script>
 {% endblock %}
 {% block scripts %}
-<script src="/static/js/request_detail.js"></script>
+<script src="/static/js/request_detail.js?v=actions-card-2"></script>
 {% endblock %}
