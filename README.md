@@ -114,6 +114,14 @@ Activate the virtual environment.
 .\.venv\Scripts\Activate.ps1
 ```
 
+If PowerShell blocks script execution, run this command and then retry activating the virtual environment:
+
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
+```
+
+This execution-policy change applies only to the current terminal session.
+
 **macOS/Linux:**
 
 ```bash
@@ -457,13 +465,13 @@ The test suite is designed not to modify the development database.
 
 ### Latest Test Results
 
-Verified locally on December 5, 2026:
+Verified locally on December 7, 2026:
 
 ```text
-39 passed, 1 warning in 6.02s
+39 passed, 1 warning in 5.15s
 ```
 
-All three mandatory automated testing scenarios are covered. `python -m pip check` also completed with “No broken requirements found.”
+All three mandatory automated testing scenarios are covered. `python -m pip check` completed with “No broken requirements found.”
 
 The warning is a Starlette deprecation concerning use of `httpx` with `starlette.testclient` (the warning suggests `httpx2`). It does not prevent the tests from passing and remains an acknowledged dependency limitation.
 
@@ -531,7 +539,7 @@ I used ChatGPT and GitHub Copilot as engineering tools throughout the project. B
 
 I chose a layered FastAPI application and kept the assistant local, optional and non-persistent. I set the feature's boundaries, reviewed generated suggestions while integrating them, and used automated tests and manual API/browser checks to evaluate behavior. User-acceptance feedback led to corrections in lifecycle validation feedback, the assistant workflow and priority guidance.
 
-The final automated run completed with **39 passed and one existing deprecation warning**; `python -m pip check` found no broken requirements. JavaScript syntax, template rendering and documentation formatting checks also passed. Manual accessibility evaluation was limited to visual inspection and interaction feedback; full keyboard, screen-reader, zoom/reflow and formal WCAG/AODA assessment remain outstanding.
+The latest automated run on December 7, 2026 completed with **39 passed and one existing deprecation warning in 5.15s**; `python -m pip check` found no broken requirements. JavaScript syntax, template rendering and documentation formatting checks also passed. Manual accessibility evaluation was limited to visual inspection and interaction feedback; full keyboard, screen-reader, zoom/reflow and formal WCAG/AODA assessment remain outstanding.
 
 ## 16. Project Scope
 
